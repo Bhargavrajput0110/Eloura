@@ -79,3 +79,4 @@ export async function getPublicEvents(): Promise<EventDTO[]> {
     return FALLBACK_EVENTS;
   }
 }
+
