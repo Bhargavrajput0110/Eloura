@@ -1,0 +1,155 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model AdminUser {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  role         String   @default("ADMIN")
+  createdAt    DateTime @default(now())
+}
+
+model SiteSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+model MenuCategory {
+  id          String     @id @default(cuid())
+  book        String     @default("ALL_DAY") // ALL_DAY | INDIAN_KITCHEN | BEVERAGES
+  name        String
+  slug        String     @unique
+  description String?
+  sortOrder   Int        @default(0)
+  items       MenuItem[]
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+
+model MenuItem {
+  id          String       @id @default(cuid())
+  categoryId  String
+  category    MenuCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  name        String
+  description String
+  price       Int          @default(0) // 0 = price TBD / confirmed by desk
+  dietary     String       @default("VEG") // VEG | VEGAN | BEVERAGE
+  isSignature Boolean      @default(false) // Chef's Special
+  isSpicy     Boolean      @default(false)
+  isJain      Boolean      @default(false)
+  isAvailable Boolean      @default(true)
+  sortOrder   Int          @default(0)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+}
+
+model Event {
+  id          String        @id @default(cuid())
+  title       String
+  slug        String        @unique
+  subtitle    String
+  category    String        @default("SUNDOWNER") // SUNDOWNER | CULINARY | MUSIC | PRIVATE
+  date        String        // YYYY-MM-DD
+  startTime   String        // e.g. "7:30 PM"
+  endTime     String        // e.g. "12:30 AM"
+  zone        String        // e.g. "The Curved Fringe Bar"
+  coverImage  String
+  description String
+  highlights  String        // JSON array of strings
+  dressCode   String        @default("Elevated Resort / Terracotta Chic")
+  isPublished Boolean       @default(true)
+  isFeatured  Boolean       @default(false)
+  tiers       TicketTier[]
+  orders      TicketOrder[]
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+}
+
+model TicketTier {
+  id          String        @id @default(cuid())
+  eventId     String
+  event       Event         @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  name        String        // e.g. "Early Bird Entry", "Velvet Table for 4"
+  description String
+  price       Int           // in INR
+  capacity    Int
+  soldCount   Int           @default(0)
+  sortOrder   Int           @default(0)
+  orders      TicketOrder[]
+}
+
+model TicketOrder {
+  id            String     @id @default(cuid())
+  orderCode     String     @unique // e.g. ELR-48291
+  eventId       String
+  event         Event      @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  tierId        String
+  tier          TicketTier @relation(fields: [tierId], references: [id], onDelete: Cascade)
+  guestName     String
+  guestEmail    String
+  guestPhone    String
+  quantity      Int
+  unitPrice     Int
+  totalAmount   Int
+  paymentMode   String     @default("DEMO_INSTANT") // DEMO_INSTANT | PAY_AT_VENUE | RAZORPAY | STRIPE
+  paymentRef    String?
+  status        String     @default("CONFIRMED") // CONFIRMED | CHECKED_IN | CANCELLED
+  notes         String?
+  checkedInAt   DateTime?
+  createdAt     DateTime   @default(now())
+}
+
+model Reservation {
+  id                String   @id @default(cuid())
+  referenceCode     String   @unique // e.g. RES-9104
+  guestName         String
+  guestPhone        String
+  guestEmail        String?
+  date              String   // YYYY-MM-DD
+  timeSlot          String   // e.g. "8:00 PM"
+  guests            Int
+  seatingPreference String   @default("Main Dining Room")
+  occasion          String?
+  message           String?
+  status            String   @default("PENDING") // PENDING | CONFIRMED | DECLINED
+  adminNotes        String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+model FoodOrder {
+  id              String          @id @default(cuid())
+  orderCode       String          @unique // e.g. ORD-50129
+  customerName    String
+  customerPhone   String
+  fulfillmentType String          @default("PICKUP") // PICKUP | DELIVERY
+  deliveryAddress String?
+  scheduledTime   String          @default("ASAP")
+  notes           String?
+  subtotal        Int
+  totalAmount     Int
+  status          String          @default("NEW") // NEW | PREPARING | READY | COMPLETED | CANCELLED
+  items           FoodOrderItem[]
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+}
+
+model FoodOrderItem {
+  id          String    @id @default(cuid())
+  orderId     String
+  order       FoodOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  menuItemId  String?
+  name        String
+  unitPrice   Int
+  quantity    Int
+  lineTotal   Int
+}
+

@@ -1,0 +1,126 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+
+  /* ELÓURA Official Palette: Real Menu Cover Burgundy + Interior Terracotta + Limestone */
+  --color-burgundy: #340E14;
+  --color-burgundy-deep: #22090D;
+  --color-champagne: #C9AC82;
+  --color-limestone: #F6EFE6;
+  --color-sand: #ECE0D0;
+  --color-cream: #FBF7F0;
+  --color-espresso: #241612;
+  --color-walnut: #432B21;
+  --color-taupe: #755E52;
+  --color-terracotta: #9E321F;
+  --color-terracotta-deep: #7B2314;
+  --color-sienna: #C14A2B;
+  --color-amber: #D7923C;
+  --color-olive: #4C5D45;
+  --color-sage: #859478;
+  --color-blush: #E8B4A6;
+  --color-blush-soft: #F3DCD5;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: #F6EFE6;
+  color: #241612;
+  font-family: "DM Sans", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+.font-display {
+  font-family: "Cormorant Garamond", Georgia, serif;
+}
+
+/* React Bits ShinyText sweep */
+@keyframes eloura-shine {
+  0% {
+    background-position: 120% 0;
+  }
+  100% {
+    background-position: -120% 0;
+  }
+}
+
+.shiny-text {
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: eloura-shine 5s linear infinite;
+}
+
+/* FlowingMenu continuous ribbon */
+@keyframes flowing-marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-flowing {
+  display: flex;
+  width: max-content;
+  animation: flowing-marquee 20s linear infinite;
+}
+
+/* Slow cinematic hero Ken Burns breath */
+@keyframes slow-ken-burns {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-hero-zoom {
+  animation: slow-ken-burns 26s ease-in-out infinite;
+}
+
+/* Architectural arch frame */
+.arch-frame {
+  border-top-left-radius: 9999px;
+  border-top-right-radius: 9999px;
+  border-bottom-left-radius: 14px;
+  border-bottom-right-radius: 14px;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Print styles for QR E-Ticket */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #eloura-ticket-pass,
+  #eloura-ticket-pass * {
+    visibility: visible;
+  }
+  #eloura-ticket-pass {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100%;
+    box-shadow: none !important;
+  }
+}
