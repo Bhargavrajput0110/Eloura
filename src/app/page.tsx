@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { prisma } from "@/lib/prisma";
 import { getSiteContent } from "@/lib/cms";
+import { getPublicEvents, getPublicMenuCategories } from "@/lib/public-data";
 import { Navbar } from "@/components/Navbar";
 import { HeroSection } from "@/components/HeroSection";
 import { SpacesGallery } from "@/components/SpacesGallery";
@@ -20,15 +20,8 @@ export const dynamic = "force-dynamic";
 export default async function HomePage() {
   const [content, categories, events] = await Promise.all([
     getSiteContent(),
-    prisma.menuCategory.findMany({
-      orderBy: { sortOrder: "asc" },
-      include: { items: { orderBy: { sortOrder: "asc" } } },
-    }),
-    prisma.event.findMany({
-      where: { isPublished: true },
-      orderBy: [{ isFeatured: "desc" }, { date: "asc" }],
-      include: { tiers: { orderBy: { sortOrder: "asc" } } },
-    }),
+    getPublicMenuCategories(),
+    getPublicEvents(),
   ]);
 
   const experiencePillars = [

@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { prisma } from "@/lib/prisma";
 import { getSiteContent } from "@/lib/cms";
+import { getPublicEvents } from "@/lib/public-data";
 import { Navbar } from "@/components/Navbar";
 import { EventsSection } from "@/components/EventsSection";
 import { OrderBagDrawer } from "@/components/OrderBagDrawer";
@@ -10,11 +10,7 @@ export const dynamic = "force-dynamic";
 export default async function EventsPage() {
   const [content, events] = await Promise.all([
     getSiteContent(),
-    prisma.event.findMany({
-      where: { isPublished: true },
-      orderBy: [{ isFeatured: "desc" }, { date: "asc" }],
-      include: { tiers: { orderBy: { sortOrder: "asc" } } },
-    }),
+    getPublicEvents(),
   ]);
 
   return (

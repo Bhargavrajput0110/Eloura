@@ -89,11 +89,12 @@ export const FALLBACK_CONTENT: SiteContent = {
 };
 
 export async function getSiteContent(): Promise<SiteContent> {
-  const rows = await prisma.siteSetting.findMany();
-  const map: Record<string, string> = {};
-  for (const row of rows) {
-    map[row.key] = row.value;
-  }
+  try {
+    const rows = await prisma.siteSetting.findMany();
+    const map: Record<string, string> = {};
+    for (const row of rows) {
+      map[row.key] = row.value;
+    }
 
   let spaces = FALLBACK_CONTENT.spaces;
   if (map.spacesJson) {
@@ -131,4 +132,7 @@ export async function getSiteContent(): Promise<SiteContent> {
     instagramUrl: map.instagramUrl ?? FALLBACK_CONTENT.instagramUrl,
     spaces,
   };
+  } catch {
+    return FALLBACK_CONTENT;
+  }
 }

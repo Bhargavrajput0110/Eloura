@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { prisma } from "@/lib/prisma";
 import { getSiteContent } from "@/lib/cms";
+import { getPublicMenuCategories } from "@/lib/public-data";
 import { Navbar } from "@/components/Navbar";
 import { PrintedMenu } from "@/components/PrintedMenu";
 import { OrderBagDrawer } from "@/components/OrderBagDrawer";
@@ -13,10 +13,7 @@ export const dynamic = "force-dynamic";
 export default async function MenuPage() {
   const [content, categories] = await Promise.all([
     getSiteContent(),
-    prisma.menuCategory.findMany({
-      orderBy: { sortOrder: "asc" },
-      include: { items: { orderBy: { sortOrder: "asc" } } },
-    }),
+    getPublicMenuCategories(),
   ]);
 
   return (

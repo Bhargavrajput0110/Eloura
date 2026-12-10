@@ -20,3 +20,4 @@ npm run dev
 ```
 
 Open `http://localhost:3000` (Admin Desk: `http://localhost:3000/admin` — default local credentials: `admin@eloura.com` / `eloura2026`).
+
