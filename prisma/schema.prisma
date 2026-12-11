@@ -119,10 +119,30 @@ model Reservation {
   seatingPreference String   @default("Main Dining Room")
   occasion          String?
   message           String?
-  status            String   @default("PENDING") // PENDING | CONFIRMED | DECLINED
+  status            String   @default("PENDING") // PENDING | CONFIRMED | SEATED | COMPLETED | NO_SHOW | DECLINED
   adminNotes        String?
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
+}
+
+model WaitlistEntry {
+  id                String    @id @default(cuid())
+  queueCode         String    @unique // e.g. WL-84920
+  queueNumber       Int       // Sequential per-day queue number: 1, 2, 3...
+  queueDate         String    // YYYY-MM-DD (IST dining date)
+  guestName         String
+  guestPhone        String
+  guests            Int
+  seatingPreference String    @default("First Available")
+  notes             String?
+  status            String    @default("WAITING") // WAITING | NOTIFIED | SEATED | NO_SHOW | CANCELLED
+  estimatedWaitMins Int       @default(15)
+  notifiedAt        DateTime?
+  seatedAt          DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  @@index([queueDate, status])
 }
 
 model FoodOrder {

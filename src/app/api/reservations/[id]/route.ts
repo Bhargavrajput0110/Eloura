@@ -20,6 +20,12 @@ export async function PATCH(
       data: {
         ...(body.status !== undefined ? { status: String(body.status) } : {}),
         ...(body.adminNotes !== undefined ? { adminNotes: String(body.adminNotes) } : {}),
+        ...(body.date !== undefined ? { date: String(body.date) } : {}),
+        ...(body.timeSlot !== undefined ? { timeSlot: String(body.timeSlot) } : {}),
+        ...(body.guests !== undefined ? { guests: Math.max(1, Number(body.guests) || 2) } : {}),
+        ...(body.seatingPreference !== undefined
+          ? { seatingPreference: String(body.seatingPreference) }
+          : {}),
       },
     });
 

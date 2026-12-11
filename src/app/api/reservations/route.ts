@@ -33,6 +33,14 @@ export async function POST(request: Request) {
     const occasion = body.occasion ? String(body.occasion).trim() : null;
     const message = body.message ? String(body.message).trim() : null;
 
+    let status = "PENDING";
+    if (body.status) {
+      const session = await getAdminSession();
+      if (session) {
+        status = String(body.status).trim();
+      }
+    }
+
     if (!guestName || !guestPhone || !date || !timeSlot) {
       return NextResponse.json(
         { error: "Name, phone number, date, and time are required." },
@@ -52,7 +60,7 @@ export async function POST(request: Request) {
         seatingPreference,
         occasion,
         message,
-        status: "PENDING",
+        status,
       },
     });
 

@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Phone, MessageCircle, Check } from "lucide-react";
+import Link from "next/link";
+import { Phone, MessageCircle, Check, Clock } from "lucide-react";
 import { buildWhatsAppUrl, formatEventDate } from "@/lib/format";
 
 interface ReservationSectionProps {
@@ -171,6 +172,13 @@ export function ReservationSection({
                 </div>
 
                 <div className="flex flex-col gap-2.5">
+                  <Link
+                    href="/waitlist"
+                    className="inline-flex items-center justify-center gap-2 bg-burgundy hover:bg-terracotta text-cream text-[10px] uppercase tracking-[0.24em] py-3.5 px-5 transition"
+                  >
+                    <Clock className="w-3.5 h-3.5 text-champagne" />
+                    At the Door? Join Live Waitlist
+                  </Link>
                   <a
                     href={buildWhatsAppUrl(
                       whatsappNumber,

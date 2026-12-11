@@ -107,16 +107,19 @@ body {
   scrollbar-width: none;
 }
 
-/* Print styles for QR E-Ticket */
+/* Print styles for QR E-Ticket & Door Waitlist Standee */
 @media print {
   body * {
     visibility: hidden;
   }
   #eloura-ticket-pass,
-  #eloura-ticket-pass * {
+  #eloura-ticket-pass *,
+  #eloura-waitlist-poster,
+  #eloura-waitlist-poster * {
     visibility: visible;
   }
-  #eloura-ticket-pass {
+  #eloura-ticket-pass,
+  #eloura-waitlist-poster {
     position: fixed;
     left: 0;
     top: 0;

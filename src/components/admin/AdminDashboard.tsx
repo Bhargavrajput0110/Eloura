@@ -7,6 +7,10 @@ import {
   LayoutDashboard,
   ShoppingBag,
   CalendarCheck,
+  Clock,
+  QrCode,
+  Download,
+  Printer,
   Ticket,
   UtensilsCrossed,
   Sliders,
@@ -33,6 +37,23 @@ interface ReservationRow {
   message: string | null;
   status: string;
   adminNotes: string | null;
+  createdAt: string;
+}
+
+interface WaitlistRow {
+  id: string;
+  queueCode: string;
+  queueNumber: number;
+  queueDate: string;
+  guestName: string;
+  guestPhone: string;
+  guests: number;
+  seatingPreference: string;
+  notes: string | null;
+  status: string;
+  estimatedWaitMins: number;
+  notifiedAt: string | null;
+  seatedAt: string | null;
   createdAt: string;
 }
 
@@ -129,15 +150,24 @@ interface MenuCategoryRow {
 
 interface AdminDashboardProps {
   adminName: string;
+  todayDate: string;
   initialSiteContent: SiteContent;
   initialReservations: ReservationRow[];
+  initialWaitlist: WaitlistRow[];
   initialFoodOrders: FoodOrderRow[];
   initialEvents: EventRow[];
   initialTicketOrders: TicketOrderRow[];
   initialMenuCategories: MenuCategoryRow[];
 }
 
-type TabKey = "overview" | "orders" | "reservations" | "events" | "menu" | "cms";
+type TabKey =
+  | "overview"
+  | "waitlist"
+  | "reservations"
+  | "orders"
+  | "events"
+  | "menu"
+  | "cms";
 
 const PRESET_IMAGES = [
   { label: "Candlelit Lounge", path: "/images/eloura/candlelit-lounge.jpg" },
@@ -154,8 +184,10 @@ const PRESET_IMAGES = [
 
 export function AdminDashboard({
   adminName,
+  todayDate,
   initialSiteContent,
   initialReservations,
+  initialWaitlist,
   initialFoodOrders,
   initialEvents,
   initialTicketOrders,
@@ -173,6 +205,31 @@ export function AdminDashboard({
 
   const [reservations, setReservations] = useState<ReservationRow[]>(initialReservations);
   const [resFilter, setResFilter] = useState<string>("ALL");
+  const [resSearch, setResSearch] = useState("");
+  const [resDateFilter, setResDateFilter] = useState("");
+  const [showAddResForm, setShowAddResForm] = useState(false);
+  const [newResName, setNewResName] = useState("");
+  const [newResPhone, setNewResPhone] = useState("");
+  const [newResDate, setNewResDate] = useState(todayDate);
+  const [newResTime, setNewResTime] = useState("8:00 PM");
+  const [newResGuests, setNewResGuests] = useState(4);
+  const [newResZone, setNewResZone] = useState("Candlelit Booth");
+  const [newResNote, setNewResNote] = useState("");
+
+  // Door Waitlist State
+  const [waitlist, setWaitlist] = useState<WaitlistRow[]>(initialWaitlist);
+  const [wlFilter, setWlFilter] = useState<"TODAY_ACTIVE" | "TODAY_ALL" | "ALL_HISTORY">(
+    "TODAY_ACTIVE"
+  );
+  const [wlSearch, setWlSearch] = useState("");
+  const [walkInName, setWalkInName] = useState("");
+  const [walkInPhone, setWalkInPhone] = useState("");
+  const [walkInGuests, setWalkInGuests] = useState(2);
+  const [walkInZone, setWalkInZone] = useState("First Available");
+  const [walkInNotes, setWalkInNotes] = useState("");
+  const [showQrPoster, setShowQrPoster] = useState(false);
+  const [qrDataUrl, setQrDataUrl] = useState("");
+  const [qrTargetUrl, setQrTargetUrl] = useState("");
 
   const [events, setEvents] = useState<EventRow[]>(initialEvents);
   const [ticketOrders, setTicketOrders] = useState<TicketOrderRow[]>(initialTicketOrders);
@@ -269,6 +326,138 @@ export function AdminDashboard({
       setReservations((prev) => prev.filter((r) => r.id !== id));
       notify("Reservation removed");
     }
+  }
+
+  async function handleCreateAdminReservation(e: React.FormEvent) {
+    e.preventDefault();
+    const res = await fetch("/api/reservations", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        guestName: newResName,
+        guestPhone: newResPhone,
+        date: newResDate,
+        timeSlot: newResTime,
+        guests: newResGuests,
+        seatingPreference: newResZone,
+        message: newResNote,
+        status: "CONFIRMED",
+      }),
+    });
+    if (res.ok) {
+      const data = await res.json();
+      setReservations((prev) => [data.reservation, ...prev]);
+      setNewResName("");
+      setNewResPhone("");
+      setNewResNote("");
+      setShowAddResForm(false);
+      notify(`Logged booking ${data.reservation.referenceCode}`);
+    }
+  }
+
+  function exportReservationsCsv() {
+    const header = ["Ref", "Guest", "Phone", "Date", "Time", "Guests", "Zone", "Status", "Notes"];
+    const rows = filteredReservations.map((r) => [
+      r.referenceCode,
+      r.guestName,
+      r.guestPhone,
+      r.date,
+      r.timeSlot,
+      String(r.guests),
+      r.seatingPreference,
+      r.status,
+      (r.message || "").replace(/"/g, '""'),
+    ]);
+    const csv = [header, ...rows].map((row) => row.map((v) => `"${v}"`).join(",")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `eloura-bookings-${todayDate}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  // Door Waitlist Handlers
+  async function handleAddWalkIn(e: React.FormEvent) {
+    e.preventDefault();
+    const res = await fetch("/api/waitlist", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        guestName: walkInName,
+        guestPhone: walkInPhone,
+        guests: walkInGuests,
+        seatingPreference: walkInZone,
+        notes: walkInNotes,
+      }),
+    });
+    if (res.ok) {
+      const data = await res.json();
+      setWaitlist((prev) => [data.entry, ...prev]);
+      setWalkInName("");
+      setWalkInPhone("");
+      setWalkInNotes("");
+      notify(`Added #${String(data.entry.queueNumber).padStart(2, "0")} (${data.entry.guestName})`);
+    }
+  }
+
+  async function updateWaitlistStatus(id: string, status: string) {
+    const res = await fetch(`/api/waitlist/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status }),
+    });
+    if (res.ok) {
+      const data = await res.json();
+      setWaitlist((prev) => prev.map((w) => (w.id === id ? data.entry : w)));
+      notify(`Queue #${String(data.entry.queueNumber).padStart(2, "0")} marked ${status}`);
+    }
+  }
+
+  async function deleteWaitlistEntry(id: string) {
+    const res = await fetch(`/api/waitlist/${id}`, { method: "DELETE" });
+    if (res.ok) {
+      setWaitlist((prev) => prev.filter((w) => w.id !== id));
+      notify("Waitlist entry removed");
+    }
+  }
+
+  async function toggleDoorQrPoster() {
+    if (!showQrPoster && !qrDataUrl) {
+      const origin = typeof window !== "undefined" ? window.location.origin : "https://eloura-sand.vercel.app";
+      const target = `${origin}/waitlist`;
+      setQrTargetUrl(target);
+      const res = await fetch(`/api/waitlist/qr?url=${encodeURIComponent(target)}`);
+      if (res.ok) {
+        const data = await res.json();
+        setQrDataUrl(data.dataUrl);
+      }
+    }
+    setShowQrPoster((v) => !v);
+  }
+
+  function exportWaitlistCsv() {
+    const header = ["Queue#", "Code", "Date", "Guest", "Phone", "Party", "Zone", "Status", "Notes"];
+    const rows = filteredWaitlist.map((w) => [
+      `#${String(w.queueNumber).padStart(2, "0")}`,
+      w.queueCode,
+      w.queueDate,
+      w.guestName,
+      w.guestPhone,
+      String(w.guests),
+      w.seatingPreference,
+      w.status,
+      (w.notes || "").replace(/"/g, '""'),
+    ]);
+    const csv = [header, ...rows].map((row) => row.map((v) => `"${v}"`).join(",")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `eloura-waitlist-${todayDate}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
   }
 
   // Events & Tickets Handlers
@@ -465,6 +654,9 @@ export function AdminDashboard({
 
   const newOrdersCount = foodOrders.filter((o) => o.status === "NEW").length;
   const pendingResCount = reservations.filter((r) => r.status === "PENDING").length;
+  const activeWaitlistCount = waitlist.filter(
+    (w) => w.queueDate === todayDate && (w.status === "WAITING" || w.status === "NOTIFIED")
+  ).length;
   const activeTickets = ticketOrders.filter((o) => o.status !== "CANCELLED");
   const totalTicketsSold = activeTickets.reduce((s, o) => s + o.quantity, 0);
   const totalMenuItems = menuCategories.reduce((s, c) => s + c.items.length, 0);
@@ -474,10 +666,40 @@ export function AdminDashboard({
       ? foodOrders
       : foodOrders.filter((o) => o.status === orderFilter);
 
-  const filteredReservations =
-    resFilter === "ALL"
-      ? reservations
-      : reservations.filter((r) => r.status === resFilter);
+  const filteredReservations = reservations.filter((r) => {
+    if (resFilter === "UPCOMING") {
+      if (r.date < todayDate || r.status === "DECLINED" || r.status === "NO_SHOW") return false;
+    } else if (resFilter !== "ALL" && r.status !== resFilter) {
+      return false;
+    }
+    if (resDateFilter && r.date !== resDateFilter) return false;
+    const q = resSearch.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      r.guestName.toLowerCase().includes(q) ||
+      r.guestPhone.toLowerCase().includes(q) ||
+      r.referenceCode.toLowerCase().includes(q) ||
+      r.seatingPreference.toLowerCase().includes(q)
+    );
+  });
+
+  const filteredWaitlist = waitlist.filter((w) => {
+    if (wlFilter === "TODAY_ACTIVE") {
+      if (w.queueDate !== todayDate || (w.status !== "WAITING" && w.status !== "NOTIFIED")) {
+        return false;
+      }
+    } else if (wlFilter === "TODAY_ALL") {
+      if (w.queueDate !== todayDate) return false;
+    }
+    const q = wlSearch.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      w.guestName.toLowerCase().includes(q) ||
+      w.guestPhone.toLowerCase().includes(q) ||
+      w.queueCode.toLowerCase().includes(q) ||
+      String(w.queueNumber).includes(q)
+    );
+  });
 
   const filteredTickets = ticketOrders.filter((o) => {
     const q = ticketSearch.trim().toLowerCase();
@@ -493,16 +715,22 @@ export function AdminDashboard({
   const navItems: { key: TabKey; label: string; icon: React.ReactNode; badge?: number }[] = [
     { key: "overview", label: "Overview", icon: <LayoutDashboard className="w-4 h-4" /> },
     {
+      key: "waitlist",
+      label: "Door Waitlist",
+      icon: <Clock className="w-4 h-4" />,
+      badge: activeWaitlistCount,
+    },
+    {
+      key: "reservations",
+      label: "Bookings & History",
+      icon: <CalendarCheck className="w-4 h-4" />,
+      badge: pendingResCount,
+    },
+    {
       key: "orders",
       label: "Online Orders",
       icon: <ShoppingBag className="w-4 h-4" />,
       badge: newOrdersCount,
-    },
-    {
-      key: "reservations",
-      label: "Reservations",
-      icon: <CalendarCheck className="w-4 h-4" />,
-      badge: pendingResCount,
     },
     {
       key: "events",
@@ -586,6 +814,322 @@ export function AdminDashboard({
         {toast && (
           <div className="fixed bottom-6 right-6 z-50 bg-espresso text-cream px-5 py-3 text-[11px] uppercase tracking-[0.22em] border border-cream/20 shadow-xl">
             {toast}
+          </div>
+        )}
+
+        {/* DOOR WAITING LIST & QR STANDEE */}
+        {activeTab === "waitlist" && (
+          <div className="space-y-8">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-6 border-b border-espresso/12">
+              <div>
+                <p className="text-[10px] uppercase tracking-[0.28em] text-terracotta">
+                  Live Entrance Queue · {todayDate}
+                </p>
+                <h1 className="font-display text-4xl font-light text-espresso mt-1">
+                  Door Waiting List
+                </h1>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={toggleDoorQrPoster}
+                  className="inline-flex items-center gap-2 bg-burgundy hover:bg-terracotta text-cream text-[10px] uppercase tracking-[0.22em] px-4 py-2.5 transition"
+                >
+                  <QrCode className="w-3.5 h-3.5" />
+                  {showQrPoster ? "Hide Door QR Poster" : "Door Stand QR Poster"}
+                </button>
+                <button
+                  type="button"
+                  onClick={exportWaitlistCsv}
+                  className="inline-flex items-center gap-2 border border-espresso/20 hover:border-espresso bg-cream text-espresso text-[10px] uppercase tracking-[0.22em] px-4 py-2.5 transition"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  Export CSV
+                </button>
+              </div>
+            </div>
+
+            {/* Printable Door Stand QR Poster (Matches Client's Entrance Standee) */}
+            {showQrPoster && (
+              <div className="bg-cream border border-espresso/20 p-6 sm:p-8 space-y-5">
+                <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-espresso/12">
+                  <div>
+                    <h2 className="font-display text-2xl text-espresso">
+                      Printable Entrance Standee
+                    </h2>
+                    <p className="text-xs text-taupe">
+                      Print &amp; place at the restaurant door. Guests scan to join{" "}
+                      <code className="text-terracotta">{qrTargetUrl || "/waitlist"}</code>
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => window.print()}
+                    className="inline-flex items-center gap-2 bg-espresso hover:bg-terracotta text-cream text-[10px] uppercase tracking-[0.22em] px-5 py-2.5 transition"
+                  >
+                    <Printer className="w-3.5 h-3.5" />
+                    Print Standee Poster
+                  </button>
+                </div>
+
+                <div
+                  id="eloura-waitlist-poster"
+                  className="max-w-md mx-auto bg-limestone border-2 border-espresso/25 p-8 sm:p-10 text-center space-y-5"
+                >
+                  <p className="font-display text-3xl tracking-[0.34em] text-espresso">
+                    {site.brandName}
+                  </p>
+                  <p className="text-[10px] uppercase tracking-[0.28em] text-terracotta">
+                    Join the Waiting List · Self Service
+                  </p>
+
+                  {qrDataUrl && (
+                    <div className="bg-cream p-4 inline-block border border-espresso/15">
+                      <img
+                        src={qrDataUrl}
+                        alt="Scan to join ELÓURA Waiting List"
+                        className="w-48 h-48 mx-auto"
+                      />
+                    </div>
+                  )}
+
+                  <ol className="text-left text-xs text-espresso/85 space-y-2 max-w-xs mx-auto pt-2 font-light">
+                    <li>1. Scan the QR code above with your phone camera.</li>
+                    <li>2. Add your name, mobile number &amp; number of guests.</li>
+                    <li>3. Receive your live queue number &amp; track your turn.</li>
+                    <li>4. We will call your mobile as soon as your table is ready.</li>
+                  </ol>
+                </div>
+              </div>
+            )}
+
+            {/* Quick Add Walk-In Party at Host Desk */}
+            <form
+              onSubmit={handleAddWalkIn}
+              className="bg-cream border border-espresso/12 p-5 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end text-xs"
+            >
+              <div className="sm:col-span-3">
+                <label className="block text-[9px] uppercase tracking-[0.22em] text-taupe mb-1">
+                  Walk-In Guest Name *
+                </label>
+                <input
+                  required
+                  value={walkInName}
+                  onChange={(e) => setWalkInName(e.target.value)}
+                  placeholder="Guest name"
+                  className="w-full bg-limestone border border-espresso/18 px-3 py-2.5"
+                />
+              </div>
+              <div className="sm:col-span-3">
+                <label className="block text-[9px] uppercase tracking-[0.22em] text-taupe mb-1">
+                  Mobile Number *
+                </label>
+                <input
+                  required
+                  type="tel"
+                  value={walkInPhone}
+                  onChange={(e) => setWalkInPhone(e.target.value)}
+                  placeholder="+91 98200 12345"
+                  className="w-full bg-limestone border border-espresso/18 px-3 py-2.5"
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <label className="block text-[9px] uppercase tracking-[0.22em] text-taupe mb-1">
+                  Guests
+                </label>
+                <input
+                  type="number"
+                  min={1}
+                  max={25}
+                  value={walkInGuests}
+                  onChange={(e) => setWalkInGuests(Number(e.target.value))}
+                  className="w-full bg-limestone border border-espresso/18 px-3 py-2.5"
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <label className="block text-[9px] uppercase tracking-[0.22em] text-taupe mb-1">
+                  Zone
+                </label>
+                <select
+                  value={walkInZone}
+                  onChange={(e) => setWalkInZone(e.target.value)}
+                  className="w-full bg-limestone border border-espresso/18 px-3 py-2.5"
+                >
+                  <option value="First Available">First Available</option>
+                  <option value="Candlelit Booth">Candlelit Booth</option>
+                  <option value="The Curved Bar">The Curved Bar</option>
+                  <option value="Velvet Long Table">Velvet Long Table</option>
+                </select>
+              </div>
+              <div className="sm:col-span-2">
+                <button
+                  type="submit"
+                  className="w-full bg-terracotta hover:bg-burgundy text-cream uppercase tracking-[0.2em] py-2.5 transition"
+                >
+                  + Add to Queue
+                </button>
+              </div>
+            </form>
+
+            {/* Filter & Search Bar */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex flex-wrap gap-2">
+                {(
+                  [
+                    { key: "TODAY_ACTIVE", label: "Active Queue" },
+                    { key: "TODAY_ALL", label: "All Today" },
+                    { key: "ALL_HISTORY", label: "Prior Waitlist History" },
+                  ] as const
+                ).map((f) => (
+                  <button
+                    key={f.key}
+                    type="button"
+                    onClick={() => setWlFilter(f.key)}
+                    className={`px-3.5 py-2 text-[10px] uppercase tracking-[0.2em] border transition ${
+                      wlFilter === f.key
+                        ? "bg-espresso text-cream border-espresso"
+                        : "bg-cream text-espresso border-espresso/15 hover:border-espresso"
+                    }`}
+                  >
+                    {f.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="relative">
+                <Search className="w-3.5 h-3.5 text-taupe absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={wlSearch}
+                  onChange={(e) => setWlSearch(e.target.value)}
+                  placeholder="Search name, phone, #..."
+                  className="bg-cream border border-espresso/18 pl-9 pr-4 py-2 text-xs w-64 focus:outline-none focus:border-terracotta"
+                />
+              </div>
+            </div>
+
+            {/* Live Waitlist Queue Cards */}
+            <div className="space-y-3">
+              {filteredWaitlist.length === 0 ? (
+                <div className="bg-cream border border-espresso/12 p-12 text-center text-sm text-taupe">
+                  No parties in this waitlist view.
+                </div>
+              ) : (
+                filteredWaitlist.map((w) => {
+                  const waReady = buildWhatsAppUrl(
+                    w.guestPhone,
+                    `Hello ${w.guestName}, your table for ${w.guests} at ${site.brandName} (Queue #${String(w.queueNumber).padStart(2, "0")}) is now ready! Please head to our host desk.`
+                  );
+
+                  return (
+                    <div
+                      key={w.id}
+                      className={`bg-cream border p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-5 ${
+                        w.status === "NOTIFIED"
+                          ? "border-olive bg-olive/5"
+                          : "border-espresso/12"
+                      }`}
+                    >
+                      <div className="flex items-start gap-4">
+                        <div className="w-14 h-14 bg-burgundy text-cream flex flex-col items-center justify-center shrink-0">
+                          <span className="font-display text-2xl leading-none">
+                            #{String(w.queueNumber).padStart(2, "0")}
+                          </span>
+                          <span className="text-[8px] uppercase tracking-widest text-champagne mt-0.5">
+                            {w.queueCode.split("-")[1] || ""}
+                          </span>
+                        </div>
+
+                        <div className="space-y-1">
+                          <div className="flex flex-wrap items-baseline gap-2.5">
+                            <h3 className="font-display text-2xl text-espresso">
+                              {w.guestName}
+                            </h3>
+                            <span
+                              className={`text-[9px] uppercase tracking-[0.2em] px-2 py-0.5 border ${
+                                w.status === "NOTIFIED"
+                                  ? "border-olive text-olive bg-olive/10 font-medium"
+                                  : w.status === "SEATED"
+                                    ? "border-espresso/20 text-espresso"
+                                    : "border-terracotta/30 text-terracotta"
+                              }`}
+                            >
+                              {w.status}
+                            </span>
+                            <span className="text-[10px] text-taupe">{w.queueDate}</span>
+                          </div>
+                          <p className="text-xs text-walnut">
+                            <strong>{w.guests} Guests</strong> · {w.seatingPreference} ·{" "}
+                            <a
+                              href={`tel:${w.guestPhone.replace(/\s+/g, "")}`}
+                              className="underline hover:text-terracotta"
+                            >
+                              {w.guestPhone}
+                            </a>
+                          </p>
+                          {w.notes && (
+                            <p className="text-xs text-taupe italic">&ldquo;{w.notes}&rdquo;</p>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2 shrink-0">
+                        <a
+                          href={`tel:${w.guestPhone.replace(/\s+/g, "")}`}
+                          className="border border-espresso/25 hover:border-espresso text-espresso text-[10px] uppercase tracking-[0.2em] px-3.5 py-2.5 transition"
+                        >
+                          Call
+                        </a>
+                        <a
+                          href={waReady}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="bg-olive hover:opacity-90 text-cream text-[10px] uppercase tracking-[0.2em] px-3.5 py-2.5 transition"
+                        >
+                          WhatsApp Ready
+                        </a>
+                        {w.status === "WAITING" && (
+                          <button
+                            type="button"
+                            onClick={() => updateWaitlistStatus(w.id, "NOTIFIED")}
+                            className="bg-terracotta hover:bg-burgundy text-cream text-[10px] uppercase tracking-[0.2em] px-3.5 py-2.5 transition"
+                          >
+                            Table Ready
+                          </button>
+                        )}
+                        {(w.status === "WAITING" || w.status === "NOTIFIED") && (
+                          <button
+                            type="button"
+                            onClick={() => updateWaitlistStatus(w.id, "SEATED")}
+                            className="bg-espresso hover:bg-olive text-cream text-[10px] uppercase tracking-[0.2em] px-3.5 py-2.5 transition"
+                          >
+                            Mark Seated
+                          </button>
+                        )}
+                        {w.status === "WAITING" && (
+                          <button
+                            type="button"
+                            onClick={() => updateWaitlistStatus(w.id, "NO_SHOW")}
+                            className="text-[10px] uppercase tracking-[0.2em] text-terracotta px-2.5 py-2 hover:underline"
+                          >
+                            No-Show
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => deleteWaitlistEntry(w.id)}
+                          className="p-2 text-taupe hover:text-terracotta"
+                          title="Delete waitlist entry"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
           </div>
         )}
 
@@ -869,40 +1413,197 @@ export function AdminDashboard({
           </div>
         )}
 
-        {/* RESERVATIONS */}
+        {/* RESERVATIONS & PRIOR BOOKINGS ARCHIVE */}
         {activeTab === "reservations" && (
           <div className="space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-espresso/12">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-6 border-b border-espresso/12">
               <div>
                 <p className="text-[10px] uppercase tracking-[0.28em] text-terracotta">
-                  Host Desk
+                  Host Desk &amp; Permanent Booking Ledger
                 </p>
                 <h1 className="font-display text-4xl font-light text-espresso mt-1">
-                  Table Reservations
+                  Bookings &amp; Prior History ({reservations.length})
                 </h1>
               </div>
-              <div className="flex flex-wrap gap-2">
-                {["ALL", "PENDING", "CONFIRMED", "DECLINED"].map((st) => (
+
+              <div className="flex flex-wrap items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setShowAddResForm((v) => !v)}
+                  className="inline-flex items-center gap-2 bg-terracotta hover:bg-burgundy text-cream text-[10px] uppercase tracking-[0.22em] px-4 py-2.5 transition"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  {showAddResForm ? "Close Form" : "Log Phone Booking"}
+                </button>
+                <button
+                  type="button"
+                  onClick={exportReservationsCsv}
+                  className="inline-flex items-center gap-2 border border-espresso/20 hover:border-espresso bg-cream text-espresso text-[10px] uppercase tracking-[0.22em] px-4 py-2.5 transition"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  Export CSV
+                </button>
+              </div>
+            </div>
+
+            {/* Log Phone / Direct Desk Booking Form */}
+            {showAddResForm && (
+              <form
+                onSubmit={handleCreateAdminReservation}
+                className="bg-cream border border-espresso/18 p-6 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end text-xs"
+              >
+                <div className="sm:col-span-3">
+                  <label className="block text-[9px] uppercase tracking-[0.2em] text-taupe mb-1">
+                    Guest Name *
+                  </label>
+                  <input
+                    required
+                    value={newResName}
+                    onChange={(e) => setNewResName(e.target.value)}
+                    placeholder="Full name"
+                    className="w-full bg-limestone border border-espresso/18 px-3 py-2"
+                  />
+                </div>
+                <div className="sm:col-span-3">
+                  <label className="block text-[9px] uppercase tracking-[0.2em] text-taupe mb-1">
+                    Mobile / WhatsApp *
+                  </label>
+                  <input
+                    required
+                    type="tel"
+                    value={newResPhone}
+                    onChange={(e) => setNewResPhone(e.target.value)}
+                    placeholder="+91 98200 12345"
+                    className="w-full bg-limestone border border-espresso/18 px-3 py-2"
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="block text-[9px] uppercase tracking-[0.2em] text-taupe mb-1">
+                    Date
+                  </label>
+                  <input
+                    type="date"
+                    value={newResDate}
+                    onChange={(e) => setNewResDate(e.target.value)}
+                    className="w-full bg-limestone border border-espresso/18 px-3 py-2"
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="block text-[9px] uppercase tracking-[0.2em] text-taupe mb-1">
+                    Time
+                  </label>
+                  <input
+                    value={newResTime}
+                    onChange={(e) => setNewResTime(e.target.value)}
+                    className="w-full bg-limestone border border-espresso/18 px-3 py-2"
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="block text-[9px] uppercase tracking-[0.2em] text-taupe mb-1">
+                    Guests
+                  </label>
+                  <input
+                    type="number"
+                    min={1}
+                    max={30}
+                    value={newResGuests}
+                    onChange={(e) => setNewResGuests(Number(e.target.value))}
+                    className="w-full bg-limestone border border-espresso/18 px-3 py-2"
+                  />
+                </div>
+                <div className="sm:col-span-4">
+                  <label className="block text-[9px] uppercase tracking-[0.2em] text-taupe mb-1">
+                    Seating Zone
+                  </label>
+                  <input
+                    value={newResZone}
+                    onChange={(e) => setNewResZone(e.target.value)}
+                    className="w-full bg-limestone border border-espresso/18 px-3 py-2"
+                  />
+                </div>
+                <div className="sm:col-span-5">
+                  <label className="block text-[9px] uppercase tracking-[0.2em] text-taupe mb-1">
+                    Notes / Occasion
+                  </label>
+                  <input
+                    value={newResNote}
+                    onChange={(e) => setNewResNote(e.target.value)}
+                    placeholder="Birthday, Jain prep..."
+                    className="w-full bg-limestone border border-espresso/18 px-3 py-2"
+                  />
+                </div>
+                <div className="sm:col-span-3">
                   <button
-                    key={st}
+                    type="submit"
+                    className="w-full bg-espresso hover:bg-terracotta text-cream uppercase tracking-[0.2em] py-2.5 transition"
+                  >
+                    Save Confirmed Booking
+                  </button>
+                </div>
+              </form>
+            )}
+
+            {/* Status Filter Pills + Date & Search Controls */}
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              <div className="flex flex-wrap gap-2">
+                {[
+                  { key: "ALL", label: "All History" },
+                  { key: "UPCOMING", label: "Upcoming" },
+                  { key: "PENDING", label: "Pending" },
+                  { key: "CONFIRMED", label: "Confirmed" },
+                  { key: "SEATED", label: "Seated" },
+                  { key: "NO_SHOW", label: "No-Show" },
+                  { key: "DECLINED", label: "Declined" },
+                ].map((st) => (
+                  <button
+                    key={st.key}
                     type="button"
-                    onClick={() => setResFilter(st)}
-                    className={`px-3.5 py-2 text-[10px] uppercase tracking-[0.2em] border transition ${
-                      resFilter === st
+                    onClick={() => setResFilter(st.key)}
+                    className={`px-3 py-1.5 text-[10px] uppercase tracking-[0.2em] border transition ${
+                      resFilter === st.key
                         ? "bg-espresso text-cream border-espresso"
                         : "bg-cream text-espresso border-espresso/15 hover:border-espresso"
                     }`}
                   >
-                    {st}
+                    {st.label}
                   </button>
                 ))}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  type="date"
+                  value={resDateFilter}
+                  onChange={(e) => setResDateFilter(e.target.value)}
+                  aria-label="Filter by date"
+                  className="bg-cream border border-espresso/18 px-3 py-1.5 text-xs focus:outline-none focus:border-terracotta"
+                />
+                {resDateFilter && (
+                  <button
+                    type="button"
+                    onClick={() => setResDateFilter("")}
+                    className="text-[10px] uppercase tracking-[0.18em] text-terracotta hover:underline"
+                  >
+                    Clear Date
+                  </button>
+                )}
+                <div className="relative">
+                  <Search className="w-3.5 h-3.5 text-taupe absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={resSearch}
+                    onChange={(e) => setResSearch(e.target.value)}
+                    placeholder="Search name, phone, RES-..."
+                    className="bg-cream border border-espresso/18 pl-9 pr-4 py-1.5 text-xs w-56 focus:outline-none focus:border-terracotta"
+                  />
+                </div>
               </div>
             </div>
 
             <div className="space-y-4">
               {filteredReservations.length === 0 ? (
                 <div className="bg-cream border border-espresso/12 p-12 text-center text-sm text-taupe">
-                  No reservations in this filter.
+                  No reservations match this filter.
                 </div>
               ) : (
                 filteredReservations.map((r) => {
@@ -944,30 +1645,48 @@ export function AdminDashboard({
                           href={waReply}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="bg-olive hover:opacity-90 text-cream text-[10px] uppercase tracking-[0.2em] px-4 py-2.5 transition"
+                          className="bg-olive hover:opacity-90 text-cream text-[10px] uppercase tracking-[0.2em] px-3.5 py-2.5 transition"
                         >
-                          WhatsApp Guest
+                          WhatsApp
                         </a>
                         <a
                           href={`tel:${r.guestPhone.replace(/\s+/g, "")}`}
-                          className="border border-espresso/25 hover:border-espresso text-espresso text-[10px] uppercase tracking-[0.2em] px-4 py-2.5 transition"
+                          className="border border-espresso/25 hover:border-espresso text-espresso text-[10px] uppercase tracking-[0.2em] px-3.5 py-2.5 transition"
                         >
                           Call
                         </a>
-                        {r.status !== "CONFIRMED" && (
+                        {r.status === "PENDING" && (
                           <button
                             type="button"
                             onClick={() => updateReservationStatus(r.id, "CONFIRMED")}
-                            className="bg-espresso text-cream text-[10px] uppercase tracking-[0.2em] px-4 py-2.5 hover:bg-terracotta transition"
+                            className="bg-espresso text-cream text-[10px] uppercase tracking-[0.2em] px-3.5 py-2.5 hover:bg-terracotta transition"
                           >
                             Confirm
                           </button>
                         )}
-                        {r.status !== "DECLINED" && (
+                        {(r.status === "PENDING" || r.status === "CONFIRMED") && (
+                          <button
+                            type="button"
+                            onClick={() => updateReservationStatus(r.id, "SEATED")}
+                            className="bg-terracotta text-cream text-[10px] uppercase tracking-[0.2em] px-3.5 py-2.5 hover:bg-burgundy transition"
+                          >
+                            Mark Seated
+                          </button>
+                        )}
+                        {r.status === "CONFIRMED" && (
+                          <button
+                            type="button"
+                            onClick={() => updateReservationStatus(r.id, "NO_SHOW")}
+                            className="text-[10px] uppercase tracking-[0.2em] text-taupe px-2.5 py-2 hover:text-terracotta"
+                          >
+                            No-Show
+                          </button>
+                        )}
+                        {r.status !== "DECLINED" && r.status !== "SEATED" && (
                           <button
                             type="button"
                             onClick={() => updateReservationStatus(r.id, "DECLINED")}
-                            className="text-[10px] uppercase tracking-[0.2em] text-terracotta px-3 py-2.5 hover:underline"
+                            className="text-[10px] uppercase tracking-[0.2em] text-terracotta px-2.5 py-2 hover:underline"
                           >
                             Decline
                           </button>

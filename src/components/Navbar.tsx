@@ -40,6 +40,7 @@ export function Navbar({
     { label: "Menu", href: "/menu" },
     { label: "Order", href: "/order" },
     { label: "Events", href: "/events" },
+    { label: "Waitlist", href: "/waitlist" },
     { label: "Spaces", href: "/#spaces" },
     { label: "Reserve", href: "/#reserve" },
   ];
