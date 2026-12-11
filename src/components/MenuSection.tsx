@@ -3,12 +3,9 @@
 import { useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { Plus, Minus, ShoppingBag } from "lucide-react";
+import { Plus, Minus, ShoppingBag, ArrowUpRight } from "lucide-react";
 import { formatInr } from "@/lib/format";
 import { useOrderBag } from "./OrderProvider";
-import { TerrazzoEmblem } from "./TerrazzoEmblem";
-import { BlurText } from "./reactbits/BlurText";
-import { Magnet } from "./reactbits/Magnet";
 
 export interface MenuItemDTO {
   id: string;
@@ -31,10 +28,37 @@ export interface MenuCategoryDTO {
   items: MenuItemDTO[];
 }
 
-const BOOK_TABS = [
-  { key: "ALL_DAY", label: "The All Day Table" },
-  { key: "INDIAN_KITCHEN", label: "The Indian Kitchen" },
-  { key: "BEVERAGES", label: "Beverages & Matcha" },
+const BOOK_SHOWCASE = [
+  {
+    key: "ALL_DAY",
+    index: "BOOK I",
+    label: "The All Day Table",
+    note: "Toasted sourdough tartines, global chaat plates, fresh pasta & blistered wood-oven pizzas.",
+    primaryPhoto: "/images/eloura/avocado-toast.jpg",
+    primaryCaption: "Smashed Avocado, Microgreens & Black Sesame Sourdough",
+    secondaryPhoto: "/images/eloura/forest-fungi-pizza.jpg",
+    secondaryCaption: "Wood-Fired Forest & Fungi",
+  },
+  {
+    key: "INDIAN_KITCHEN",
+    index: "BOOK II",
+    label: "The Indian Kitchen",
+    note: "Clay-oven kebabs, slow-simmered house gravies, shorbas & artisanal kulchas with dedicated Jain prep.",
+    primaryPhoto: "/images/eloura/forest-fungi-pizza.jpg",
+    primaryCaption: "Hearth-Fired Flatbreads, Clay Tandoor & Slow Gravies",
+    secondaryPhoto: null,
+    secondaryCaption: "",
+  },
+  {
+    key: "BEVERAGES",
+    index: "BOOK III",
+    label: "Beverages & Matcha",
+    note: "Elektra specialty coffee, whisked ceremonial matcha & sparkling zero-proof botanical coolers.",
+    primaryPhoto: "/images/eloura/signature-cooler.jpg",
+    primaryCaption: "Wanderings Rosemary & Blood-Orange Botanical Cooler",
+    secondaryPhoto: null,
+    secondaryCaption: "",
+  },
 ];
 
 export function MenuSection({ categories }: { categories: MenuCategoryDTO[] }) {
@@ -47,6 +71,9 @@ export function MenuSection({ categories }: { categories: MenuCategoryDTO[] }) {
     0
   );
 
+  const activeMeta =
+    BOOK_SHOWCASE.find((b) => b.key === activeBook) ?? BOOK_SHOWCASE[0];
+
   const bookItems = categories
     .filter((c) => (c.book || "ALL_DAY") === activeBook)
     .flatMap((c) =>
@@ -58,209 +85,227 @@ export function MenuSection({ categories }: { categories: MenuCategoryDTO[] }) {
   const curated = [
     ...bookItems.filter((i) => i.isSignature),
     ...bookItems.filter((i) => !i.isSignature),
-  ].slice(0, 8);
+  ].slice(0, 7);
 
   function getQty(id: string) {
     return bagItems.find((b) => b.menuItemId === id)?.quantity ?? 0;
   }
 
   return (
-    <section
-      id="menu"
-      className="py-24 sm:py-32 bg-sand/55 border-t border-espresso/8"
-    >
-      <div className="max-w-[900px] mx-auto px-5 sm:px-8">
-        <div className="text-center mb-10">
-          <TerrazzoEmblem className="w-12 h-6 text-blush mx-auto mb-4" />
-          <p className="text-[10px] uppercase tracking-[0.32em] text-terracotta mb-3">
-            100% Pure Vegetarian · Inspired by the World
-          </p>
-          <BlurText
-            as="h2"
-            text="The Elóura Menu"
-            className="font-display text-4xl sm:text-6xl font-light text-espresso leading-none"
-          />
-        </div>
-
-        {/* Real Plated Culinary Triptych */}
-        <div className="grid grid-cols-3 gap-3 sm:gap-5 mb-12">
-          {[
-            { src: "/images/eloura/avocado-toast.jpg", caption: "Avocado & Black Sesame" },
-            { src: "/images/eloura/signature-cooler.jpg", caption: "Wanderings Coolers" },
-            { src: "/images/eloura/forest-fungi-pizza.jpg", caption: "Forest & Fungi" },
-          ].map((photo, idx) => (
-            <div key={photo.src} className="group">
-              <div
-                className={`overflow-hidden bg-sand aspect-[4/5] ${
-                  idx === 1 ? "arch-frame" : "rounded-2xl"
-                }`}
-              >
-                <img
-                  src={photo.src}
-                  alt={photo.caption}
-                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                />
+    <section id="menu" className="py-24 sm:py-36 px-6 sm:px-12 bg-cream text-espresso">
+      <div className="max-w-[1380px] mx-auto">
+        {/* Asymmetric Sticky Culinary Spread (Zero Boxed White Card, Zero Repeated Photo Strip) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-14 lg:gap-16 items-start">
+          {/* LEFT (5 Cols): Sticky Live Culinary Plate Stage */}
+          <div className="lg:col-span-5 lg:sticky lg:top-28 space-y-7">
+            <div className="space-y-3">
+              <div className="flex items-center gap-3 text-[10px] uppercase tracking-[0.34em] text-terracotta">
+                <span>03</span>
+                <span className="w-8 h-px bg-terracotta/50" />
+                <span>Culinary Tasting Index</span>
               </div>
-              <p className="font-display italic text-center text-xs sm:text-sm text-taupe mt-2.5">
-                {photo.caption}
-              </p>
+              <h2 className="font-display text-4xl sm:text-5xl font-light text-espresso leading-[1.02]">
+                Three bound books,{" "}
+                <span className="italic text-terracotta">{totalDishes} pure-veg</span>{" "}
+                creations.
+              </h2>
             </div>
-          ))}
-        </div>
 
-        {/* Three Book Tabs with Animated Active Pill */}
-        <div className="flex flex-wrap items-center justify-center gap-2.5 mb-10">
-          {BOOK_TABS.map((tab) => {
-            const selected = tab.key === activeBook;
-            return (
-              <button
-                key={tab.key}
-                type="button"
-                onClick={() => setActiveBook(tab.key)}
-                className={`relative px-6 py-2.5 rounded-full text-[10px] uppercase tracking-[0.22em] transition ${
-                  selected
-                    ? "text-cream"
-                    : "bg-cream/85 text-taupe hover:text-espresso border border-espresso/10"
-                }`}
-              >
-                {selected && (
-                  <motion.span
-                    layoutId="eloura-menu-book-pill"
-                    transition={{ type: "spring", stiffness: 320, damping: 28 }}
-                    className="absolute inset-0 rounded-full bg-burgundy"
+            {/* Dynamic Editorial Plate Frame */}
+            <div className="relative">
+              <div className="overflow-hidden bg-sand aspect-[4/5] border border-espresso/12">
+                <AnimatePresence mode="wait">
+                  <motion.img
+                    key={activeMeta.primaryPhoto}
+                    src={activeMeta.primaryPhoto}
+                    alt={activeMeta.primaryCaption}
+                    initial={{ opacity: 0, scale: 1.03 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                    className="w-full h-full object-cover"
                   />
-                )}
-                <span className="relative z-10">{tab.label}</span>
-              </button>
-            );
-          })}
-        </div>
+                </AnimatePresence>
+              </div>
 
-        {/* Serene Cotton-Paper Highlights Card */}
-        <div className="bg-cream border border-espresso/10 rounded-[32px] p-7 sm:p-14 shadow-[0_24px_60px_-38px_rgba(38,24,19,0.28)]">
-          <div className="text-center pb-7 mb-8 border-b border-espresso/10">
-            <h3 className="font-display text-3xl font-light text-espresso">
-              {BOOK_TABS.find((t) => t.key === activeBook)?.label}
-            </h3>
-            <p className="font-display italic text-base text-taupe mt-1">
-              Curated signatures — view the full menu for all {totalDishes} dishes &amp; drinks
+              {/* Overlapping Secondary Culinary Detail Stamp (Only on All-Day so zero repetition elsewhere) */}
+              {activeMeta.secondaryPhoto && (
+                <div className="hidden sm:block absolute -bottom-7 -right-6 w-38 aspect-square bg-cream p-2 border border-espresso/15 shadow-xl">
+                  <img
+                    src={activeMeta.secondaryPhoto}
+                    alt={activeMeta.secondaryCaption}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+              )}
+            </div>
+
+            <p className="font-display italic text-base text-taupe pt-1 pr-12">
+              {activeMeta.primaryCaption}
             </p>
           </div>
 
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={activeBook}
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -12 }}
-              transition={{ duration: 0.28 }}
-              className="divide-y divide-espresso/8"
-            >
-              {curated.map((item) => {
-                const qty = getQty(item.id);
-                return (
-                  <div
-                    key={item.id}
-                    className="py-5 first:pt-0 last:pb-0 flex items-start justify-between gap-5 group"
-                  >
-                    <div className="min-w-0">
-                      <p className="text-[9px] uppercase tracking-[0.24em] text-taupe/80 mb-0.5">
-                        {item.sectionName}
-                      </p>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h4 className="font-display text-2xl text-espresso leading-snug group-hover:text-terracotta transition-colors">
-                          {item.name}
-                        </h4>
-                        {item.isSignature && (
-                          <span className="text-[9px] uppercase tracking-[0.22em] text-terracotta bg-blush-soft/80 px-2.5 py-0.5 rounded-full">
-                            Chef&apos;s Special
-                          </span>
-                        )}
-                        {item.isJain && (
-                          <span className="text-[9px] uppercase tracking-[0.22em] text-olive bg-olive/12 px-2.5 py-0.5 rounded-full">
-                            Jain
-                          </span>
-                        )}
-                        {item.isSpicy && (
-                          <span className="text-[9px] uppercase tracking-[0.22em] text-sienna border border-sienna/30 px-2 py-0.5 rounded-full">
-                            Spicy
-                          </span>
-                        )}
-                      </div>
-                      <p className="text-xs sm:text-[13px] text-taupe mt-1 leading-relaxed max-w-lg font-light">
-                        {item.description}
-                      </p>
-                    </div>
-
-                    <div className="flex items-center gap-3.5 shrink-0 pt-2">
-                      <span className="font-display text-xl sm:text-[22px] text-espresso tabular-nums">
-                        {item.price > 0 ? formatInr(item.price) : "₹ —"}
+          {/* RIGHT (7 Cols): Open-Air Michelin-Style Fine-Dining Tasting Sheet */}
+          <div className="lg:col-span-7">
+            {/* Editorial Book Switcher */}
+            <div className="border-b border-espresso/15 pb-5 mb-8 flex flex-wrap items-end justify-between gap-4">
+              <div className="flex flex-wrap gap-6 sm:gap-8">
+                {BOOK_SHOWCASE.map((tab) => {
+                  const selected = tab.key === activeBook;
+                  return (
+                    <button
+                      key={tab.key}
+                      type="button"
+                      onClick={() => setActiveBook(tab.key)}
+                      className="text-left group relative pb-2"
+                    >
+                      <span className="block text-[9px] uppercase tracking-[0.28em] text-terracotta/80">
+                        {tab.index}
                       </span>
-
-                      {qty > 0 ? (
-                        <div className="inline-flex items-center rounded-full border border-terracotta/40 bg-limestone px-1 py-0.5">
-                          <button
-                            type="button"
-                            onClick={() => updateQty(item.id, -1)}
-                            aria-label={`Remove one ${item.name}`}
-                            className="p-1 text-espresso hover:text-terracotta transition"
-                          >
-                            <Minus className="w-3 h-3" />
-                          </button>
-                          <span className="px-2 text-xs font-medium text-espresso tabular-nums">
-                            {qty}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => updateQty(item.id, 1)}
-                            aria-label={`Add one ${item.name}`}
-                            className="p-1 text-espresso hover:text-terracotta transition"
-                          >
-                            <Plus className="w-3 h-3" />
-                          </button>
-                        </div>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            addItem({
-                              menuItemId: item.id,
-                              name: item.name,
-                              price: item.price,
-                              dietary: item.dietary,
-                            })
-                          }
-                          aria-label={`Add ${item.name} to order`}
-                          className="w-8 h-8 rounded-full inline-flex items-center justify-center border border-espresso/18 text-espresso/70 hover:border-terracotta hover:bg-terracotta hover:text-cream transition"
-                          title="Add to order bag"
-                        >
-                          <Plus className="w-3.5 h-3.5" />
-                        </button>
+                      <span
+                        className={`font-display text-2xl sm:text-[28px] font-light transition-colors ${
+                          selected
+                            ? "text-espresso"
+                            : "text-taupe/65 group-hover:text-espresso"
+                        }`}
+                      >
+                        {tab.label}
+                      </span>
+                      {selected && (
+                        <motion.span
+                          layoutId="eloura-tasting-underline"
+                          transition={{ type: "spring", stiffness: 360, damping: 30 }}
+                          className="absolute inset-x-0 -bottom-[21px] h-[2px] bg-terracotta"
+                        />
                       )}
-                    </div>
-                  </div>
-                );
-              })}
-            </motion.div>
-          </AnimatePresence>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
 
-          <div className="mt-10 pt-7 border-t border-espresso/10 flex flex-wrap items-center justify-center gap-4">
-            <Magnet strength={0.18}>
+            <p className="text-xs sm:text-sm text-taupe font-light mb-8 max-w-xl leading-relaxed">
+              {activeMeta.note}
+            </p>
+
+            {/* Unboxed Dotted-Leader Tasting List */}
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeBook}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.25 }}
+                className="space-y-7"
+              >
+                {curated.map((item) => {
+                  const qty = getQty(item.id);
+                  return (
+                    <div key={item.id} className="group">
+                      <div className="flex items-baseline gap-3">
+                        <div className="flex flex-wrap items-baseline gap-2 min-w-0">
+                          <h3 className="font-display text-2xl sm:text-[26px] text-espresso group-hover:text-terracotta transition-colors">
+                            {item.name}
+                          </h3>
+                          {item.isSignature && (
+                            <span className="text-[8px] uppercase tracking-[0.26em] text-terracotta font-medium">
+                              · Signature
+                            </span>
+                          )}
+                          {item.isJain && (
+                            <span className="text-[8px] uppercase tracking-[0.26em] text-olive font-medium">
+                              · Jain
+                            </span>
+                          )}
+                          {item.isSpicy && (
+                            <span className="text-[8px] uppercase tracking-[0.26em] text-sienna font-medium">
+                              · Spicy
+                            </span>
+                          )}
+                        </div>
+
+                        {/* Classic Fine-Dining Dotted Price Leader */}
+                        <div className="flex-1 border-b border-dotted border-espresso/25 min-w-[24px] translate-y-[-4px]" />
+
+                        <div className="flex items-center gap-3 shrink-0">
+                          <span className="font-display text-xl sm:text-2xl text-espresso tabular-nums">
+                            {item.price > 0 ? formatInr(item.price) : "₹ —"}
+                          </span>
+
+                          {qty > 0 ? (
+                            <div className="inline-flex items-center border border-terracotta/45 bg-limestone px-1 py-0.5">
+                              <button
+                                type="button"
+                                onClick={() => updateQty(item.id, -1)}
+                                aria-label={`Remove one ${item.name}`}
+                                className="p-1 text-espresso hover:text-terracotta transition"
+                              >
+                                <Minus className="w-3 h-3" />
+                              </button>
+                              <span className="px-2 text-xs font-medium text-espresso tabular-nums">
+                                {qty}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => updateQty(item.id, 1)}
+                                aria-label={`Add one ${item.name}`}
+                                className="p-1 text-espresso hover:text-terracotta transition"
+                              >
+                                <Plus className="w-3 h-3" />
+                              </button>
+                            </div>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                addItem({
+                                  menuItemId: item.id,
+                                  name: item.name,
+                                  price: item.price,
+                                  dietary: item.dietary,
+                                })
+                              }
+                              aria-label={`Add ${item.name} to order`}
+                              className="w-7 h-7 inline-flex items-center justify-center border border-espresso/22 text-espresso/75 hover:border-terracotta hover:bg-terracotta hover:text-cream transition"
+                              title="Add to takeaway bag"
+                            >
+                              <Plus className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="flex items-baseline justify-between gap-4 mt-1">
+                        <p className="text-xs sm:text-[13px] text-taupe font-light leading-relaxed max-w-lg">
+                          {item.description}
+                        </p>
+                        <span className="text-[9px] uppercase tracking-[0.22em] text-taupe/60 shrink-0 hidden sm:inline">
+                          {item.sectionName}
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </motion.div>
+            </AnimatePresence>
+
+            {/* Clean Architectural Footer Bar */}
+            <div className="mt-12 pt-8 border-t border-espresso/15 flex flex-wrap items-center justify-between gap-5">
               <Link
                 href="/menu"
-                className="inline-block bg-burgundy hover:bg-terracotta text-cream text-[10px] uppercase tracking-[0.24em] px-7 py-3.5 rounded-full transition"
+                className="inline-flex items-center gap-2 bg-espresso hover:bg-terracotta text-cream text-[10px] uppercase tracking-[0.26em] px-7 py-4 transition"
               >
-                Explore Full Menu ({totalDishes} Items)
+                Open Bound Menu ({totalDishes} Dishes)
+                <ArrowUpRight className="w-3.5 h-3.5" />
               </Link>
-            </Magnet>
-            <Magnet strength={0.18}>
+
               <Link
                 href="/order"
-                className="inline-block border border-espresso/20 hover:border-espresso text-espresso text-[10px] uppercase tracking-[0.24em] px-7 py-3.5 rounded-full transition"
+                className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.26em] text-espresso hover:text-terracotta border-b border-espresso/35 pb-1 transition"
               >
-                Order Pickup / Delivery
+                Express Takeaway &amp; Delivery Counter <ArrowUpRight className="w-3.5 h-3.5" />
               </Link>
-            </Magnet>
+            </div>
           </div>
         </div>
       </div>

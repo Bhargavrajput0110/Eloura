@@ -62,7 +62,11 @@ export function HeroUpcomingEventCard({
               <img
                 src={current.coverImage}
                 alt={current.title}
-                className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
+                className={`w-full h-full object-cover hover:scale-105 transition-transform duration-500 ${
+                  current.coverImage.includes("bird-chandelier-bar")
+                    ? "object-[50%_38%]"
+                    : "object-center"
+                }`}
               />
             </Link>
 

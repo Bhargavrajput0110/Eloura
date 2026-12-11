@@ -2,13 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
-import { ArrowUpRight } from "lucide-react";
-import { formatInr, formatEventDate } from "@/lib/format";
-import { BotanicalBackdrop, FiligreeDivider } from "./BotanicalBackdrop";
-import { BlurText } from "./reactbits/BlurText";
-import { ShinyText } from "./reactbits/ShinyText";
-import { Magnet } from "./reactbits/Magnet";
+import { ArrowUpRight, Ticket } from "lucide-react";
+import { formatInr } from "@/lib/format";
 import { TicketBookingModal, type EventDTO } from "./TicketBookingModal";
 
 interface EventsSectionProps {
@@ -16,178 +11,197 @@ interface EventsSectionProps {
   whatsappNumber: string;
 }
 
-export function EventsSection({ events, whatsappNumber }: EventsSectionProps) {
-  const [selectedIdx, setSelectedIdx] = useState(0);
-  const [bookingEvent, setBookingEvent] = useState<EventDTO | null>(null);
+function parseDateParts(dateStr: string) {
+  const d = new Date(`${dateStr}T12:00:00`);
+  if (Number.isNaN(d.getTime())) {
+    return { dayNum: "--", monthShort: "TBA", weekday: "EVENING" };
+  }
+  const dayNum = String(d.getDate()).padStart(2, "0");
+  const monthShort = d.toLocaleDateString("en-US", { month: "short" }).toUpperCase();
+  const weekday = d.toLocaleDateString("en-US", { weekday: "short" }).toUpperCase();
+  return { dayNum, monthShort, weekday };
+}
 
-  const featured = events[selectedIdx] ?? events[0];
+function parseHighlights(raw: string): string[] {
+  try {
+    const arr = JSON.parse(raw);
+    return Array.isArray(arr) ? arr.slice(0, 3) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function EventsSection({ events, whatsappNumber }: EventsSectionProps) {
+  const [bookingEvent, setBookingEvent] = useState<EventDTO | null>(null);
 
   return (
     <section
       id="events"
-      className="relative py-24 sm:py-36 px-6 sm:px-12 bg-burgundy text-cream overflow-hidden"
+      className="relative py-24 sm:py-34 px-6 sm:px-12 bg-[#2B0A0F] text-cream overflow-hidden border-t border-champagne/18"
     >
-      <BotanicalBackdrop />
-
-      <div className="relative z-10 max-w-[1360px] mx-auto">
-        {/* Editorial Asymmetric Header */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-12 mb-14 border-b border-champagne/18">
-          <div>
-            <ShinyText
-              text="THE EVENING CALENDAR"
-              variant="light"
-              className="text-[10px] uppercase tracking-[0.34em] mb-4"
-            />
-            <BlurText
-              as="h2"
-              text="Evenings, Vinyl & Supper Nights."
-              className="font-display text-4xl sm:text-6xl font-light text-cream leading-[1.01]"
-            />
+      <div className="max-w-[1360px] mx-auto">
+        {/* Supper-Club Programme Masthead */}
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-12 mb-14 border-b border-champagne/20">
+          <div className="space-y-4">
+            <div className="flex items-center gap-3 text-[10px] uppercase tracking-[0.34em] text-champagne">
+              <span>04</span>
+              <span className="w-8 h-px bg-champagne/50" />
+              <span>Ticketed Supper Club &amp; Vinyl Programme</span>
+            </div>
+            <h2 className="font-display text-4xl sm:text-6xl font-light text-cream leading-[0.98]">
+              After-dark <span className="italic text-champagne">listening sessions</span>{" "}
+              &amp; long-table suppers.
+            </h2>
           </div>
-          <div className="lg:text-right space-y-2">
-            <p className="text-sm text-cream/70 font-light max-w-sm lg:ml-auto">
-              Select an evening to preview details, explore pass tiers, or book your instant QR e-ticket.
-            </p>
+
+          <div className="flex flex-wrap items-center gap-6 text-[10px] uppercase tracking-[0.26em]">
+            <span className="text-cream/60">Instant QR E-Ticket · Door Scan</span>
             <Link
               href="/events"
-              className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.26em] text-champagne hover:text-cream transition"
+              className="inline-flex items-center gap-1.5 text-champagne hover:text-cream border-b border-champagne/40 pb-1 transition"
             >
-              Open Full Calendar <ArrowUpRight className="w-3.5 h-3.5" />
+              Season Calendar <ArrowUpRight className="w-3.5 h-3.5" />
             </Link>
           </div>
         </div>
 
-        {events.length === 0 || !featured ? (
-          <div className="border border-champagne/20 rounded-2xl p-14 text-center max-w-xl mx-auto">
-            <p className="font-display text-3xl text-cream">Next calendar releasing soon.</p>
+        {events.length === 0 ? (
+          <div className="border border-champagne/20 p-14 text-center max-w-xl mx-auto">
+            <p className="font-display text-3xl text-cream">Next season releasing soon.</p>
           </div>
         ) : (
-          /* Editorial Split Poster Stage (Zero generic 3-card grid!) */
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-            {/* LEFT: Live Arched Editorial Poster for Selected Event */}
-            <div className="lg:col-span-5">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={featured.id}
-                  initial={{ opacity: 0, y: 14 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -14 }}
-                  transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                  className="relative"
+          /* Tactile Perforated Horizontal Supper-Club Passes (Zero Repeated Room Arch Photo) */
+          <div className="space-y-6">
+            {events.map((ev, idx) => {
+              const { dayNum, monthShort, weekday } = parseDateParts(ev.date);
+              const minPrice = ev.tiers.length
+                ? Math.min(...ev.tiers.map((t) => t.price))
+                : 0;
+              const totalCap = ev.tiers.reduce((s, t) => s + t.capacity, 0);
+              const totalSold = ev.tiers.reduce((s, t) => s + t.soldCount, 0);
+              const remaining = Math.max(0, totalCap - totalSold);
+              const fillPct =
+                totalCap > 0 ? Math.min(100, Math.round((totalSold / totalCap) * 100)) : 0;
+              const highlights = parseHighlights(ev.highlights);
+
+              return (
+                <article
+                  key={ev.id}
+                  className="relative bg-[#1E060A] border border-champagne/22 hover:border-champagne/55 transition-colors group"
                 >
-                  <div className="overflow-hidden arch-frame aspect-[3/4] border border-champagne/25 bg-espresso relative shadow-[0_32px_80px_-24px_rgba(12,3,5,0.8)]">
-                    <img
-                      src={featured.coverImage}
-                      alt={featured.title}
-                      className="w-full h-full object-cover object-[50%_70%]"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-burgundy-deep/90 via-burgundy-deep/20 to-transparent" />
+                  <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
+                    {/* LEFT STUB (2 Cols): Monumental Date Numeral */}
+                    <div className="lg:col-span-2 p-6 sm:p-8 flex lg:flex-col items-baseline lg:items-center justify-between lg:justify-center border-b lg:border-b-0 lg:border-r border-dashed border-champagne/25 relative">
+                      {/* Ticket Punch-Out Semicircles on Desktop */}
+                      <span
+                        aria-hidden="true"
+                        className="hidden lg:block absolute -top-3 -right-3 w-6 h-6 rounded-full bg-[#2B0A0F] border-b border-champagne/25"
+                      />
+                      <span
+                        aria-hidden="true"
+                        className="hidden lg:block absolute -bottom-3 -right-3 w-6 h-6 rounded-full bg-[#2B0A0F] border-t border-champagne/25"
+                      />
 
-                    <div className="absolute inset-x-0 bottom-0 p-7 sm:p-8 text-center">
-                      <span className="inline-block text-[9px] uppercase tracking-[0.3em] text-champagne border border-champagne/40 px-3.5 py-1 rounded-full mb-3">
-                        {featured.category}
+                      <span className="text-[9px] uppercase tracking-[0.32em] text-champagne/75">
+                        NO. 0{idx + 1}
                       </span>
-                      <h3 className="font-display text-3xl sm:text-4xl font-light text-cream leading-tight">
-                        {featured.title}
-                      </h3>
-                      <p className="text-xs text-cream/80 mt-2">
-                        {formatEventDate(featured.date)} · {featured.startTime} – {featured.endTime}
-                      </p>
-                      <FiligreeDivider className="w-24 h-4 text-champagne/75 mx-auto my-4" />
-                      <div className="flex items-center justify-center gap-3">
-                        <Link
-                          href={`/events/${featured.slug}`}
-                          className="border border-cream/35 hover:border-champagne hover:text-champagne text-cream text-[10px] uppercase tracking-[0.22em] px-5 py-2.5 rounded-full transition"
-                        >
-                          View Event
-                        </Link>
-                        <Magnet strength={0.18}>
-                          <button
-                            type="button"
-                            onClick={() => setBookingEvent(featured)}
-                            className="bg-terracotta hover:bg-sienna text-cream text-[10px] uppercase tracking-[0.22em] font-medium px-6 py-2.5 rounded-full transition"
-                          >
-                            Book a Ticket
-                          </button>
-                        </Magnet>
+                      <div className="text-right lg:text-center lg:my-2">
+                        <span className="block font-display text-5xl sm:text-6xl font-light text-cream leading-none">
+                          {dayNum}
+                        </span>
+                        <span className="block text-[10px] uppercase tracking-[0.3em] text-champagne mt-1.5">
+                          {monthShort} · {weekday}
+                        </span>
                       </div>
+                      <span className="hidden lg:block text-[9px] uppercase tracking-[0.24em] text-cream/50">
+                        {ev.startTime}
+                      </span>
                     </div>
-                  </div>
-                </motion.div>
-              </AnimatePresence>
-            </div>
 
-            {/* RIGHT: Interactive Editorial Calendar Programme List */}
-            <div className="lg:col-span-7 divide-y divide-champagne/18 border-y border-champagne/18">
-              {events.map((ev, idx) => {
-                const isSelected = idx === selectedIdx;
-                const minPrice = ev.tiers.length
-                  ? Math.min(...ev.tiers.map((t) => t.price))
-                  : 0;
-                const remaining = ev.tiers.reduce(
-                  (sum, t) => sum + Math.max(0, t.capacity - t.soldCount),
-                  0
-                );
-
-                return (
-                  <div
-                    key={ev.id}
-                    onMouseEnter={() => setSelectedIdx(idx)}
-                    onClick={() => setSelectedIdx(idx)}
-                    className={`py-7 sm:py-8 px-4 sm:px-6 transition-colors cursor-pointer ${
-                      isSelected ? "bg-burgundy-deep/65" : "hover:bg-burgundy-deep/35"
-                    }`}
-                  >
-                    <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-                      <div className="space-y-2">
-                        <div className="flex flex-wrap items-center gap-3 text-[10px] uppercase tracking-[0.26em]">
-                          <span className="text-champagne">0{idx + 1}</span>
-                          <span className="text-blush">{formatEventDate(ev.date)}</span>
-                          <span className="text-cream/55">· {ev.startTime}</span>
-                          <span className="text-cream/55">· {ev.zone}</span>
+                    {/* CENTER BILL (7 Cols): Programme Typography & Highlights */}
+                    <div className="lg:col-span-7 p-6 sm:p-8 lg:px-10 flex flex-col justify-between space-y-5">
+                      <div className="space-y-2.5">
+                        <div className="flex flex-wrap items-center gap-3 text-[9px] uppercase tracking-[0.28em]">
+                          <span className="px-2.5 py-1 bg-champagne/12 border border-champagne/30 text-champagne">
+                            {ev.category}
+                          </span>
+                          <span className="text-cream/65">{ev.zone}</span>
+                          <span className="text-cream/40">·</span>
+                          <span className="text-cream/65">
+                            {ev.startTime} – {ev.endTime}
+                          </span>
                         </div>
-                        <h3 className="font-display text-3xl sm:text-4xl font-light text-cream leading-snug">
-                          {ev.title}
+
+                        <h3 className="font-display text-3xl sm:text-4xl font-light text-cream group-hover:text-champagne transition-colors leading-tight">
+                          <Link href={`/events/${ev.slug}`}>{ev.title}</Link>
                         </h3>
-                        <p className="text-xs sm:text-sm text-cream/70 font-light max-w-lg leading-relaxed">
+
+                        <p className="text-xs sm:text-sm text-cream/70 font-light leading-relaxed max-w-2xl">
                           {ev.subtitle}
                         </p>
                       </div>
 
-                      <div className="sm:text-right shrink-0 space-y-2">
-                        <p className="font-display text-2xl text-champagne">
-                          From {formatInr(minPrice)}
-                        </p>
-                        <p className="text-[10px] uppercase tracking-[0.22em] text-cream/55">
-                          {remaining > 0 ? `${remaining} passes left` : "Sold Out"}
-                        </p>
-                      </div>
+                      {highlights.length > 0 && (
+                        <div className="flex flex-wrap gap-x-6 gap-y-1.5 pt-3 border-t border-cream/10 text-[11px] text-cream/60 font-light">
+                          {highlights.map((h) => (
+                            <span key={h} className="inline-flex items-center gap-2">
+                              <span className="w-1 h-1 rounded-full bg-champagne" />
+                              {h}
+                            </span>
+                          ))}
+                        </div>
+                      )}
                     </div>
 
-                    <div className="mt-5 flex flex-wrap items-center gap-3">
-                      <Link
-                        href={`/events/${ev.slug}`}
-                        onClick={(e) => e.stopPropagation()}
-                        className="border border-cream/25 hover:border-champagne hover:text-champagne text-cream text-[10px] uppercase tracking-[0.22em] px-5 py-2.5 rounded-full transition"
-                      >
-                        View Event
-                      </Link>
-                      <button
-                        type="button"
-                        disabled={remaining === 0}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setBookingEvent(ev);
-                        }}
-                        className="bg-terracotta hover:bg-sienna disabled:opacity-40 text-cream text-[10px] uppercase tracking-[0.22em] font-medium px-6 py-2.5 rounded-full transition"
-                      >
-                        {remaining === 0 ? "Sold Out" : "Book a Ticket"}
-                      </button>
+                    {/* RIGHT STUB (3 Cols): Inventory Meter & Instant Pass Booking */}
+                    <div className="lg:col-span-3 p-6 sm:p-8 bg-black/25 border-t lg:border-t-0 lg:border-l border-dashed border-champagne/25 flex flex-col justify-between gap-5">
+                      <div className="space-y-2">
+                        <div className="flex items-baseline justify-between">
+                          <span className="text-[9px] uppercase tracking-[0.26em] text-cream/55">
+                            Guest Pass
+                          </span>
+                          <span className="font-display text-2xl sm:text-3xl text-champagne">
+                            {formatInr(minPrice)}
+                          </span>
+                        </div>
+
+                        {/* Subtle Capacity Bar */}
+                        <div className="w-full h-1 bg-white/10 overflow-hidden">
+                          <div
+                            className="h-full bg-champagne transition-all"
+                            style={{ width: `${fillPct}%` }}
+                          />
+                        </div>
+                        <div className="flex items-center justify-between text-[9px] uppercase tracking-[0.22em] text-cream/55">
+                          <span>
+                            {remaining > 0 ? `${remaining} passes open` : "Allocation Full"}
+                          </span>
+                          <span>{ev.tiers.length} Tiers</span>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-col gap-2.5">
+                        <button
+                          type="button"
+                          disabled={remaining === 0}
+                          onClick={() => setBookingEvent(ev)}
+                          className="w-full inline-flex items-center justify-center gap-2 bg-cream hover:bg-champagne disabled:opacity-40 text-burgundy-deep text-[10px] uppercase tracking-[0.26em] font-medium py-3.5 px-5 transition"
+                        >
+                          <Ticket className="w-3.5 h-3.5" />
+                          {remaining === 0 ? "Sold Out" : "Issue QR Pass"}
+                        </button>
+                        <Link
+                          href={`/events/${ev.slug}`}
+                          className="w-full text-center text-[9px] uppercase tracking-[0.26em] text-cream/70 hover:text-champagne py-1.5 transition"
+                        >
+                          Full Programme &amp; Dress Code →
+                        </Link>
+                      </div>
                     </div>
                   </div>
-                );
-              })}
-            </div>
+                </article>
+              );
+            })}
           </div>
         )}
       </div>

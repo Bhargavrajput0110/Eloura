@@ -1,18 +1,32 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { Plus, Minus, ShoppingBag, Search, X } from "lucide-react";
 import { formatInr } from "@/lib/format";
 import { useOrderBag } from "./OrderProvider";
-import { TerrazzoEmblem } from "./TerrazzoEmblem";
-import { FiligreeDivider } from "./BotanicalBackdrop";
 import type { MenuCategoryDTO } from "./MenuSection";
 
-const BOOKS: { key: string; title: string; subtitle: string }[] = [
-  { key: "ALL_DAY", title: "The All Day Table", subtitle: "Brunch · Chaat · Pasta · Wood Oven · Desserts" },
-  { key: "INDIAN_KITCHEN", title: "The Indian Kitchen", subtitle: "Shorba · Tandoor · Wok · Curries · Dal & Breads" },
-  { key: "BEVERAGES", title: "Beverages", subtitle: "Specialty Coffee · Matcha Atelier · Coolers & Shakes" },
+const BOOKS: { key: string; roman: string; title: string; subtitle: string }[] = [
+  {
+    key: "ALL_DAY",
+    roman: "BOOK I",
+    title: "The All Day Table",
+    subtitle: "Tartines · Global Chaat · Artisanal Pasta · Wood-Fired Pizzas · Desserts",
+  },
+  {
+    key: "INDIAN_KITCHEN",
+    roman: "BOOK II",
+    title: "The Indian Kitchen",
+    subtitle: "Shorba · Clay Tandoor · Asian Wok · House Gravies · Dal & Breads",
+  },
+  {
+    key: "BEVERAGES",
+    roman: "BOOK III",
+    title: "Beverages & Matcha",
+    subtitle: "Elektra Espresso · Ceremonial Matcha Atelier · Botanical Coolers & Shakes",
+  },
 ];
 
 interface PrintedMenuProps {
@@ -20,7 +34,6 @@ interface PrintedMenuProps {
   brandName: string;
   city: string;
   hours: string;
-  mode?: "menu" | "order";
 }
 
 export function PrintedMenu({
@@ -28,12 +41,19 @@ export function PrintedMenu({
   brandName,
   city,
   hours,
-  mode = "menu",
 }: PrintedMenuProps) {
+  const searchParams = useSearchParams();
   const [activeBook, setActiveBook] = useState<string>("ALL_DAY");
   const [selectedSlug, setSelectedSlug] = useState<string>("all");
   const [filterMode, setFilterMode] = useState<"ALL" | "JAIN" | "SPECIAL">("ALL");
   const [query, setQuery] = useState("");
+
+  useEffect(() => {
+    const requested = searchParams.get("book");
+    if (requested && BOOKS.some((b) => b.key === requested)) {
+      setActiveBook(requested);
+    }
+  }, [searchParams]);
 
   const { items: bagItems, addItem, updateQty, totalCount, subtotal, setDrawerOpen } =
     useOrderBag();
@@ -46,7 +66,6 @@ export function PrintedMenu({
   const currentBookMeta = BOOKS.find((b) => b.key === activeBook) ?? BOOKS[0];
   const normalizedQuery = query.trim().toLowerCase();
 
-  // If user searches, search across ALL books; otherwise show active book
   const sourceCategories = normalizedQuery ? categories : bookCategories;
 
   const displayedCategories = sourceCategories
@@ -70,9 +89,9 @@ export function PrintedMenu({
     .filter((cat) => cat.items.length > 0);
 
   return (
-    <div className="max-w-[940px] mx-auto px-4 sm:px-8 pb-28">
-      {/* 1. Three Clean Menu Books */}
-      <div className="flex flex-wrap items-center justify-center gap-3 mb-6">
+    <div className="max-w-[1260px] mx-auto px-4 sm:px-8 pb-28">
+      {/* 1. Roman-Numeral Bound Book Tabs */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 border border-espresso/18 bg-cream mb-8">
         {BOOKS.map((book) => {
           const active = activeBook === book.key && !normalizedQuery;
           return (
@@ -84,40 +103,55 @@ export function PrintedMenu({
                 setSelectedSlug("all");
                 setQuery("");
               }}
-              className={`px-6 py-3 rounded-full text-[11px] uppercase tracking-[0.24em] transition border ${
+              className={`p-5 sm:p-6 text-left border-b sm:border-b-0 sm:border-r last:border-0 border-espresso/15 transition ${
                 active
-                  ? "bg-espresso text-cream border-espresso"
-                  : "bg-cream text-espresso/80 border-espresso/12 hover:border-terracotta hover:text-terracotta"
+                  ? "bg-burgundy text-cream"
+                  : "bg-cream hover:bg-limestone text-espresso"
               }`}
             >
-              {book.title}
+              <span
+                className={`block text-[9px] uppercase tracking-[0.3em] ${
+                  active ? "text-champagne" : "text-terracotta"
+                }`}
+              >
+                {book.roman}
+              </span>
+              <span className="block font-display text-2xl sm:text-3xl font-light mt-1">
+                {book.title}
+              </span>
+              <span
+                className={`block text-[11px] font-light mt-1 truncate ${
+                  active ? "text-cream/70" : "text-taupe"
+                }`}
+              >
+                {book.subtitle}
+              </span>
             </button>
           );
         })}
       </div>
 
-      {/* 2. Sticky Quiet Filter & Section Bar */}
-      <div className="sticky top-20 z-30 bg-limestone/94 backdrop-blur-md py-4 mb-8 border-y border-espresso/10 space-y-3">
+      {/* 2. Sticky Editorial Index & Dietary Filter Ribbon */}
+      <div className="sticky top-18 z-30 bg-limestone/95 backdrop-blur-md py-3.5 mb-10 border-y border-espresso/14 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          {/* Quick dietary / special toggles matching the real printed PDF legend */}
           <div className="flex flex-wrap items-center gap-2">
             {(
               [
                 { key: "ALL", label: "All Pure Veg" },
-                { key: "SPECIAL", label: "Chef's Special" },
-                { key: "JAIN", label: "Jain Available" },
+                { key: "SPECIAL", label: "Chef's Signatures" },
+                { key: "JAIN", label: "Jain Preparation" },
               ] as const
             ).map((f) => (
               <button
                 key={f.key}
                 type="button"
                 onClick={() => setFilterMode(f.key)}
-                className={`text-[10px] uppercase tracking-[0.2em] px-3.5 py-1.5 rounded-full border transition ${
+                className={`text-[10px] uppercase tracking-[0.22em] px-4 py-1.5 border transition ${
                   filterMode === f.key
                     ? f.key === "JAIN"
                       ? "bg-olive text-cream border-olive"
-                      : "bg-terracotta text-cream border-terracotta"
-                    : "bg-cream/80 text-taupe border-espresso/12 hover:text-espresso"
+                      : "bg-espresso text-cream border-espresso"
+                    : "bg-cream text-taupe border-espresso/15 hover:text-espresso"
                 }`}
               >
                 {f.label}
@@ -125,15 +159,14 @@ export function PrintedMenu({
             ))}
           </div>
 
-          {/* Quiet search */}
-          <div className="relative w-full sm:w-56">
+          <div className="relative w-full sm:w-64">
             <Search className="w-3.5 h-3.5 text-taupe absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search dishes or drinks..."
-              className="w-full bg-cream border border-espresso/14 rounded-full pl-9 pr-8 py-1.5 text-xs text-espresso placeholder:text-taupe/70 focus:outline-none focus:border-terracotta"
+              placeholder="Search all 181 dishes & drinks..."
+              className="w-full bg-cream border border-espresso/18 pl-9 pr-8 py-1.5 text-xs text-espresso placeholder:text-taupe/70 focus:outline-none focus:border-terracotta"
             />
             {query && (
               <button
@@ -148,28 +181,27 @@ export function PrintedMenu({
           </div>
         </div>
 
-        {/* Sub-section pills for active book */}
         {!normalizedQuery && (
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
             <button
               type="button"
               onClick={() => setSelectedSlug("all")}
-              className={`shrink-0 text-[10px] uppercase tracking-[0.2em] px-3.5 py-1.5 rounded-full transition ${
+              className={`shrink-0 text-[10px] uppercase tracking-[0.2em] px-3 py-1 transition ${
                 selectedSlug === "all"
-                  ? "bg-blush-soft text-terracotta font-medium"
+                  ? "text-terracotta border-b border-terracotta font-medium"
                   : "text-taupe hover:text-espresso"
               }`}
             >
-              All Sections
+              Full Book
             </button>
             {bookCategories.map((cat) => (
               <button
                 key={cat.id}
                 type="button"
                 onClick={() => setSelectedSlug(cat.slug)}
-                className={`shrink-0 text-[10px] uppercase tracking-[0.2em] px-3.5 py-1.5 rounded-full transition ${
+                className={`shrink-0 text-[10px] uppercase tracking-[0.2em] px-3 py-1 transition ${
                   selectedSlug === cat.slug
-                    ? "bg-blush-soft text-terracotta font-medium"
+                    ? "text-terracotta border-b border-terracotta font-medium"
                     : "text-taupe hover:text-espresso"
                 }`}
               >
@@ -180,202 +212,193 @@ export function PrintedMenu({
         )}
       </div>
 
-      {/* 3. Ivory Cotton-Paper Printed Menu Sheet */}
-      <div className="bg-cream border border-espresso/10 rounded-[32px] p-6 sm:p-14 md:p-16 shadow-[0_24px_60px_-38px_rgba(38,24,19,0.28)]">
-        {/* Book Masthead */}
-        <div className="text-center pb-10 mb-12 border-b border-champagne/35">
-          <TerrazzoEmblem className="w-12 h-6 text-blush mx-auto mb-3" />
-          <p className="text-[10px] uppercase tracking-[0.34em] text-terracotta">
-            {brandName} · {city}
-          </p>
-          <h2 className="font-display text-4xl sm:text-6xl font-light text-espresso mt-2">
-            {normalizedQuery ? `Results for "${query}"` : currentBookMeta.title}
-          </h2>
-          <FiligreeDivider className="w-28 h-5 text-champagne mx-auto my-3" />
-          <p className="font-display italic text-lg text-taupe">
-            {normalizedQuery
-              ? "Searching across The All Day Table, The Indian Kitchen & Beverages"
-              : currentBookMeta.subtitle}
-          </p>
-          <p className="text-[11px] uppercase tracking-[0.22em] text-taupe/80 mt-3">
-            {mode === "order"
-              ? "Direct Pickup & Local Delivery · Pay via UPI or Cash"
-              : activeBook === "BEVERAGES"
-                ? "All drinks are made fresh to order"
-                : hours}
-          </p>
-        </div>
-
-        {/* Sections */}
-        {displayedCategories.length === 0 ? (
-          <div className="text-center py-16 space-y-3">
-            <p className="font-display text-2xl text-espresso">No dishes match this filter.</p>
-            <button
-              type="button"
-              onClick={() => {
-                setFilterMode("ALL");
-                setSelectedSlug("all");
-                setQuery("");
-              }}
-              className="text-[10px] uppercase tracking-[0.24em] text-terracotta underline"
-            >
-              Reset Filters
-            </button>
+      {/* 3. Open Double-Border Bound Folio Spread (2-Column Desktop Fine-Dining Layout) */}
+      <div className="border border-espresso/20 p-2 bg-cream/60">
+        <div className="bg-cream border border-espresso/12 px-6 py-10 sm:p-14 lg:p-16">
+          {/* Book Title Page Header */}
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-8 mb-12 border-b border-espresso/15">
+            <div>
+              <p className="text-[10px] uppercase tracking-[0.34em] text-terracotta">
+                {currentBookMeta.roman} · {brandName} ({city})
+              </p>
+              <h2 className="font-display text-4xl sm:text-6xl font-light text-espresso mt-1">
+                {normalizedQuery ? `Search: "${query}"` : currentBookMeta.title}
+              </h2>
+            </div>
+            <div className="md:text-right text-xs text-taupe font-light space-y-1">
+              <p className="font-display italic text-base text-walnut">
+                {normalizedQuery
+                  ? "Results across all three kitchen books"
+                  : currentBookMeta.subtitle}
+              </p>
+              <p className="text-[10px] uppercase tracking-[0.22em]">{hours}</p>
+            </div>
           </div>
-        ) : (
-          <div className="space-y-16">
-            {displayedCategories.map((cat) => (
-              <section key={cat.id}>
-                <div className="flex items-center gap-4 mb-9">
-                  <div className="h-px flex-1 bg-espresso/12" />
-                  <div className="text-center px-2">
-                    <h3 className="font-display text-2xl sm:text-3xl tracking-[0.14em] uppercase font-normal text-espresso">
-                      {cat.name}
-                    </h3>
+
+          {displayedCategories.length === 0 ? (
+            <div className="text-center py-16 space-y-3">
+              <p className="font-display text-3xl text-espresso">
+                No dishes match this selection.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setFilterMode("ALL");
+                  setSelectedSlug("all");
+                  setQuery("");
+                }}
+                className="text-[10px] uppercase tracking-[0.24em] text-terracotta underline"
+              >
+                Reset Selection
+              </button>
+            </div>
+          ) : (
+            <div className="space-y-16">
+              {displayedCategories.map((cat, cIdx) => (
+                <section key={cat.id}>
+                  {/* Chapter Rule */}
+                  <div className="flex items-baseline justify-between gap-4 pb-3 mb-7 border-b border-espresso/14">
+                    <div className="flex items-baseline gap-3">
+                      <span className="font-display italic text-lg text-terracotta">
+                        {String(cIdx + 1).padStart(2, "0")}.
+                      </span>
+                      <h3 className="font-display text-2xl sm:text-3xl tracking-[0.08em] uppercase font-normal text-espresso">
+                        {cat.name}
+                      </h3>
+                    </div>
                     {cat.description && (
-                      <p className="font-display italic text-sm text-taupe mt-0.5">
+                      <p className="font-display italic text-sm text-taupe hidden sm:block">
                         {cat.description}
                       </p>
                     )}
                   </div>
-                  <div className="h-px flex-1 bg-espresso/12" />
-                </div>
 
-                <div className="divide-y divide-espresso/8">
-                  {cat.items.map((item) => {
-                    const qty = getQty(item.id);
-                    return (
-                      <div
-                        key={item.id}
-                        className="py-4 sm:py-5 first:pt-0 last:pb-0 flex items-start justify-between gap-5 group"
-                      >
-                        <div className="min-w-0">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <h4 className="font-display text-[22px] sm:text-[25px] text-espresso leading-snug group-hover:text-terracotta transition-colors">
+                  {/* Two-Column Open Book Dish Grid */}
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-14 gap-y-6">
+                    {cat.items.map((item) => {
+                      const qty = getQty(item.id);
+                      return (
+                        <div key={item.id} className="group">
+                          <div className="flex items-baseline gap-2.5">
+                            <h4 className="font-display text-[21px] sm:text-[23px] text-espresso leading-snug group-hover:text-terracotta transition-colors">
                               {item.name}
                             </h4>
+
+                            <div className="flex-1 border-b border-dotted border-espresso/22 min-w-[16px] translate-y-[-4px]" />
+
+                            <div className="flex items-center gap-2.5 shrink-0">
+                              <span className="font-display text-xl text-espresso tabular-nums">
+                                {item.price > 0 ? formatInr(item.price) : "₹ —"}
+                              </span>
+
+                              {qty > 0 ? (
+                                <div className="inline-flex items-center border border-terracotta/45 bg-limestone px-1 py-0.5">
+                                  <button
+                                    type="button"
+                                    onClick={() => updateQty(item.id, -1)}
+                                    aria-label={`Remove one ${item.name}`}
+                                    className="p-0.5 text-espresso hover:text-terracotta transition"
+                                  >
+                                    <Minus className="w-3 h-3" />
+                                  </button>
+                                  <span className="px-1.5 text-xs font-medium text-espresso tabular-nums">
+                                    {qty}
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={() => updateQty(item.id, 1)}
+                                    aria-label={`Add one ${item.name}`}
+                                    className="p-0.5 text-espresso hover:text-terracotta transition"
+                                  >
+                                    <Plus className="w-3 h-3" />
+                                  </button>
+                                </div>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    addItem({
+                                      menuItemId: item.id,
+                                      name: item.name,
+                                      price: item.price,
+                                      dietary: item.dietary,
+                                    })
+                                  }
+                                  aria-label={`Add ${item.name} to order`}
+                                  className="w-6 h-6 inline-flex items-center justify-center border border-espresso/20 text-espresso/70 hover:border-terracotta hover:bg-terracotta hover:text-cream transition"
+                                  title="Add to takeaway bag"
+                                >
+                                  <Plus className="w-3 h-3" />
+                                </button>
+                              )}
+                            </div>
+                          </div>
+
+                          <div className="flex flex-wrap items-center gap-2 mt-0.5">
                             {item.isSignature && (
-                              <span className="text-[9px] uppercase tracking-[0.22em] text-terracotta bg-blush-soft/80 px-2.5 py-0.5 rounded-full">
+                              <span className="text-[8px] uppercase tracking-[0.24em] text-terracotta font-medium">
                                 Chef&apos;s Special
                               </span>
                             )}
                             {item.isJain && (
-                              <span className="text-[9px] uppercase tracking-[0.22em] text-olive bg-olive/12 px-2.5 py-0.5 rounded-full">
+                              <span className="text-[8px] uppercase tracking-[0.24em] text-olive font-medium">
                                 Jain
                               </span>
                             )}
                             {item.isSpicy && (
-                              <span className="text-[9px] uppercase tracking-[0.22em] text-sienna border border-sienna/30 px-2 py-0.5 rounded-full">
+                              <span className="text-[8px] uppercase tracking-[0.24em] text-sienna font-medium">
                                 Spicy
                               </span>
                             )}
                           </div>
+
                           {item.description && (
-                            <p className="text-xs sm:text-[13px] text-taupe mt-1 leading-relaxed max-w-xl font-light">
+                            <p className="text-xs text-taupe mt-1 leading-relaxed font-light">
                               {item.description}
                             </p>
                           )}
                         </div>
+                      );
+                    })}
+                  </div>
+                </section>
+              ))}
+            </div>
+          )}
 
-                        <div className="flex items-center gap-3.5 shrink-0 pt-1">
-                          <span className="font-display text-xl sm:text-[22px] text-espresso tabular-nums">
-                            {item.price > 0 ? formatInr(item.price) : "₹ —"}
-                          </span>
-
-                          {qty > 0 ? (
-                            <div className="inline-flex items-center rounded-full border border-terracotta/40 bg-limestone px-1 py-0.5">
-                              <button
-                                type="button"
-                                onClick={() => updateQty(item.id, -1)}
-                                aria-label={`Remove one ${item.name}`}
-                                className="p-1 text-espresso hover:text-terracotta transition"
-                              >
-                                <Minus className="w-3 h-3" />
-                              </button>
-                              <span className="px-2 text-xs font-medium text-espresso tabular-nums">
-                                {qty}
-                              </span>
-                              <button
-                                type="button"
-                                onClick={() => updateQty(item.id, 1)}
-                                aria-label={`Add one ${item.name}`}
-                                className="p-1 text-espresso hover:text-terracotta transition"
-                              >
-                                <Plus className="w-3 h-3" />
-                              </button>
-                            </div>
-                          ) : (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                addItem({
-                                  menuItemId: item.id,
-                                  name: item.name,
-                                  price: item.price,
-                                  dietary: item.dietary,
-                                })
-                              }
-                              aria-label={`Add ${item.name} to order`}
-                              className="w-8 h-8 rounded-full inline-flex items-center justify-center border border-espresso/18 text-espresso/70 hover:border-terracotta hover:bg-terracotta hover:text-cream transition"
-                              title="Add to order bag"
-                            >
-                              <Plus className="w-3.5 h-3.5" />
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </section>
-            ))}
+          {/* Printed Folio Colophon */}
+          <div className="mt-16 pt-8 border-t border-espresso/15 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-taupe">
+            <p className="uppercase tracking-[0.22em] text-[10px]">
+              100% Pure Vegetarian Kitchen · Government Taxes as Applicable
+            </p>
+            <div className="flex flex-wrap items-center gap-4 text-[10px] uppercase tracking-[0.24em]">
+              <Link
+                href="/#reserve"
+                className="text-espresso hover:text-terracotta underline underline-offset-4"
+              >
+                Hold a Dining Table
+              </Link>
+              <Link
+                href="/order"
+                className="bg-espresso hover:bg-terracotta text-cream px-5 py-2.5 transition"
+              >
+                Switch to Order Counter ({totalCount})
+              </Link>
+            </div>
           </div>
-        )}
-
-        {/* Authentic Legend Footer matching Elóura's Printed PDF */}
-        <div className="mt-16 pt-8 border-t border-espresso/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-taupe">
-          <div className="flex flex-wrap items-center justify-center gap-3 text-[10px] uppercase tracking-[0.2em]">
-            <span className="bg-blush-soft/80 text-terracotta px-2.5 py-0.5 rounded-full">
-              Chef&apos;s Special
-            </span>
-            <span className="bg-olive/12 text-olive px-2.5 py-0.5 rounded-full">Jain</span>
-            <span className="border border-sienna/30 text-sienna px-2.5 py-0.5 rounded-full">
-              Spicy
-            </span>
-          </div>
-          <p className="text-[11px] font-light">
-            100% Pure Vegetarian Kitchen · Prices in INR · Taxes as applicable
-          </p>
-        </div>
-
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-4 text-[11px] uppercase tracking-[0.22em]">
-          <Link
-            href="/#reserve"
-            className="border border-espresso/20 hover:border-espresso text-espresso px-6 py-3 rounded-full transition"
-          >
-            Reserve a Table
-          </Link>
-          <button
-            type="button"
-            onClick={() => setDrawerOpen(true)}
-            className="bg-terracotta hover:bg-terracotta-deep text-cream px-6 py-3 rounded-full transition"
-          >
-            Open Order Bag ({totalCount})
-          </button>
         </div>
       </div>
 
-      {/* Floating Bag Pill Bar */}
       {totalCount > 0 && (
         <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-30 w-[calc(100%-2.5rem)] max-w-md">
           <button
             type="button"
             onClick={() => setDrawerOpen(true)}
-            className="w-full bg-espresso hover:bg-terracotta text-cream px-7 py-4 rounded-full shadow-2xl border border-cream/15 flex items-center justify-between transition"
+            className="w-full bg-espresso hover:bg-terracotta text-cream px-7 py-4 shadow-2xl border border-cream/15 flex items-center justify-between transition"
           >
             <span className="inline-flex items-center gap-3 text-[11px] uppercase tracking-[0.22em]">
-              <ShoppingBag className="w-4 h-4 text-blush" />
-              {totalCount} {totalCount === 1 ? "Item" : "Items"} in Bag
+              <ShoppingBag className="w-4 h-4 text-champagne" />
+              {totalCount} {totalCount === 1 ? "Item" : "Items"} Selected
             </span>
             <span className="font-display text-xl tracking-wide">
               {subtotal > 0 ? `${formatInr(subtotal)} →` : "Review Bag →"}

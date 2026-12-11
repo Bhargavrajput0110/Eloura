@@ -2,11 +2,8 @@ import Link from "next/link";
 import { getSiteContent } from "@/lib/cms";
 import { getPublicMenuCategories } from "@/lib/public-data";
 import { Navbar } from "@/components/Navbar";
-import { PrintedMenu } from "@/components/PrintedMenu";
+import { ExpressOrderBoard } from "@/components/ExpressOrderBoard";
 import { OrderBagDrawer } from "@/components/OrderBagDrawer";
-import { BotanicalBackdrop, FiligreeDivider } from "@/components/BotanicalBackdrop";
-import { BlurText } from "@/components/reactbits/BlurText";
-import { ShinyText } from "@/components/reactbits/ShinyText";
 
 export const dynamic = "force-dynamic";
 
@@ -24,40 +21,34 @@ export default async function OrderPage() {
         theme="dark"
       />
 
-      {/* Embossed Burgundy Order Header */}
-      <section className="relative bg-burgundy text-cream pt-32 pb-16 sm:pt-36 sm:pb-20 px-6 overflow-hidden border-b border-champagne/20">
-        <BotanicalBackdrop />
-        <div className="relative z-10 max-w-[920px] mx-auto text-center space-y-4">
-          <ShinyText
-            text="DIRECT KITCHEN PICKUP & LOCAL DELIVERY"
-            variant="light"
-            className="text-[10px] uppercase tracking-[0.34em]"
-          />
-          <BlurText
-            as="h1"
-            text="Order Online"
-            className="font-display text-5xl sm:text-7xl font-light text-cream leading-none"
-          />
-          <FiligreeDivider className="w-28 h-5 text-champagne mx-auto" />
-          <p className="text-xs sm:text-sm text-cream/75 max-w-md mx-auto font-light leading-relaxed">
-            Build your bag below — zero prepayment required. Pay via UPI or Cash and confirm directly on WhatsApp.
-          </p>
+      {/* Compact Espresso Kitchen Dispatch Header (Distinct from /menu) */}
+      <section className="bg-[#160E0B] text-cream pt-28 pb-10 px-6 sm:px-10 border-b border-champagne/20">
+        <div className="max-w-[1380px] mx-auto flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div className="space-y-2">
+            <p className="text-[10px] uppercase tracking-[0.32em] text-champagne">
+              Direct Kitchen Dispatch · Pickup &amp; Local Delivery
+            </p>
+            <h1 className="font-display text-4xl sm:text-6xl font-light text-cream leading-none">
+              Express Order Counter
+            </h1>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3 text-[10px] uppercase tracking-[0.22em]">
+            <span className="px-3.5 py-2 border border-cream/18 bg-white/[0.04] text-cream/85">
+              Prep: 20–25 Mins
+            </span>
+            <span className="px-3.5 py-2 border border-cream/18 bg-white/[0.04] text-champagne">
+              UPI / Cash · WhatsApp Confirmed
+            </span>
+          </div>
         </div>
       </section>
 
-      <div className="pt-10">
-        <PrintedMenu
-          categories={categories}
-          brandName={content.brandName}
-          city={content.city}
-          hours={content.hours}
-          mode="order"
-        />
-      </div>
+      <ExpressOrderBoard categories={categories} />
 
       <footer className="bg-burgundy-deep text-cream/70 border-t border-champagne/15 py-10 px-6 text-center text-[11px] uppercase tracking-[0.24em]">
         <Link href="/" className="hover:text-champagne transition">
-          ← Back to {content.brandName}
+          ← Return to {content.brandName}
         </Link>
       </footer>
 

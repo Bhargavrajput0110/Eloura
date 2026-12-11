@@ -1,11 +1,9 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { prisma } from "@/lib/prisma";
 import { getSiteContent } from "@/lib/cms";
+import { getPublicEvents } from "@/lib/public-data";
 import { formatEventDate } from "@/lib/format";
 import { Navbar } from "@/components/Navbar";
-import { BotanicalBackdrop, FiligreeDivider } from "@/components/BotanicalBackdrop";
-import { BlurText } from "@/components/reactbits/BlurText";
 import { EventDetailBookingClient } from "@/components/EventDetailBookingClient";
 import { OrderBagDrawer } from "@/components/OrderBagDrawer";
 
@@ -17,15 +15,13 @@ export default async function EventDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const [content, event] = await Promise.all([
+  const [content, events] = await Promise.all([
     getSiteContent(),
-    prisma.event.findUnique({
-      where: { slug },
-      include: { tiers: { orderBy: { sortOrder: "asc" } } },
-    }),
+    getPublicEvents(),
   ]);
 
-  if (!event || !event.isPublished) {
+  const event = events.find((e) => e.slug === slug);
+  if (!event) {
     notFound();
   }
 
@@ -37,81 +33,92 @@ export default async function EventDetailPage({
     highlights = [];
   }
 
-  return (
-    <div className="min-h-screen bg-burgundy text-cream relative overflow-hidden">
-      <BotanicalBackdrop />
+  const cropPos = event.coverImage.includes("bird-chandelier-bar")
+    ? "object-[50%_36%]"
+    : "object-[50%_55%]";
 
+  return (
+    <div className="min-h-screen bg-[#2B0A0F] text-cream relative overflow-hidden">
       <Navbar
         brandName={content.brandName}
         announcementText={content.announcementText}
         theme="dark"
       />
 
-      <div className="relative z-10 pt-32 pb-28 max-w-[1220px] mx-auto px-6 sm:px-10">
+      <div className="relative z-10 pt-32 pb-28 max-w-[1260px] mx-auto px-6 sm:px-10">
         <Link
           href="/events"
           className="inline-block text-[10px] uppercase tracking-[0.28em] text-champagne hover:text-cream mb-10 transition"
         >
-          ← All Upcoming Events
+          ← Back to Season Programme
         </Link>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           <div className="lg:col-span-7 space-y-8">
-            <div className="overflow-hidden arch-frame aspect-[16/11] border border-champagne/25 bg-espresso shadow-[0_32px_80px_-24px_rgba(12,3,5,0.8)]">
+            <div className="overflow-hidden aspect-[16/10] border border-champagne/25 bg-black/40">
               <img
                 src={event.coverImage}
                 alt={event.title}
-                className="w-full h-full object-cover object-[50%_70%]"
+                className={`w-full h-full object-cover ${cropPos}`}
               />
             </div>
 
             <div className="space-y-4">
-              <span className="inline-block border border-champagne/40 text-champagne text-[10px] uppercase tracking-[0.28em] px-4 py-1.5 rounded-full">
+              <span className="inline-block border border-champagne/40 text-champagne text-[10px] uppercase tracking-[0.28em] px-3.5 py-1">
                 {event.category}
               </span>
-              <BlurText
-                as="h1"
-                text={event.title}
-                className="font-display text-4xl sm:text-6xl font-light text-cream leading-[1.01]"
-              />
-              <FiligreeDivider className="w-28 h-5 text-champagne/80" />
-              <p className="text-base text-cream/80 leading-relaxed font-light">
+              <h1 className="font-display text-4xl sm:text-6xl font-light text-cream leading-[0.98]">
+                {event.title}
+              </h1>
+              <p className="text-base text-cream/75 leading-relaxed font-light">
                 {event.subtitle}
               </p>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-5 border-y border-champagne/20 py-6 text-xs">
               <div>
-                <p className="text-[10px] uppercase tracking-[0.22em] text-champagne">Date</p>
-                <p className="font-medium text-cream mt-1">{formatEventDate(event.date)}</p>
+                <p className="text-[10px] uppercase tracking-[0.22em] text-champagne">
+                  Date
+                </p>
+                <p className="font-medium text-cream mt-1">
+                  {formatEventDate(event.date)}
+                </p>
               </div>
               <div>
-                <p className="text-[10px] uppercase tracking-[0.22em] text-champagne">Time</p>
+                <p className="text-[10px] uppercase tracking-[0.22em] text-champagne">
+                  Hours
+                </p>
                 <p className="font-medium text-cream mt-1">
                   {event.startTime} – {event.endTime}
                 </p>
               </div>
               <div>
-                <p className="text-[10px] uppercase tracking-[0.22em] text-champagne">Space</p>
+                <p className="text-[10px] uppercase tracking-[0.22em] text-champagne">
+                  Zone
+                </p>
                 <p className="font-medium text-cream mt-1">{event.zone}</p>
               </div>
               <div>
-                <p className="text-[10px] uppercase tracking-[0.22em] text-champagne">Dress Code</p>
+                <p className="text-[10px] uppercase tracking-[0.22em] text-champagne">
+                  Attire
+                </p>
                 <p className="font-medium text-cream mt-1">{event.dressCode}</p>
               </div>
             </div>
 
             <div className="space-y-3">
-              <p className="text-[10px] uppercase tracking-[0.28em] text-champagne">About the Evening</p>
+              <p className="text-[10px] uppercase tracking-[0.28em] text-champagne">
+                Evening Notes
+              </p>
               <p className="text-sm sm:text-base text-cream/80 leading-relaxed font-light">
                 {event.description}
               </p>
             </div>
 
             {highlights.length > 0 && (
-              <div className="bg-burgundy-deep/65 rounded-[24px] border border-champagne/20 p-7 space-y-3">
+              <div className="bg-[#1B0609] border border-champagne/22 p-7 space-y-3">
                 <p className="text-[10px] uppercase tracking-[0.28em] text-champagne">
-                  What&apos;s Included
+                  Included With Admission
                 </p>
                 <ul className="space-y-2.5 text-sm text-cream/85 font-light">
                   {highlights.map((h, i) => (
