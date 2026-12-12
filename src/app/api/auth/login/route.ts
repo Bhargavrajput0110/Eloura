@@ -2,8 +2,12 @@ import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { prisma, hasDatabaseUrl } from "@/lib/prisma";
 import { ADMIN_COOKIE_NAME, signAdminToken } from "@/lib/auth";
+import { checkRateLimit } from "@/lib/rate-limit";
 
 export async function POST(request: Request) {
+  const limited = checkRateLimit(request, "admin-login", 5, 60_000);
+  if (limited) return limited;
+
   try {
     const body = await request.json();
     const email = String(body.email || "").trim().toLowerCase();

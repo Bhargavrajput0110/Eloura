@@ -93,11 +93,6 @@ export default function AdminLoginPage() {
             {loading ? "Signing In..." : "Sign In"}
           </button>
         </form>
-
-        <p className="mt-8 pt-5 border-t border-espresso/10 text-[11px] text-taupe text-center">
-          Local admin: <strong className="text-espresso">admin@eloura.com</strong> /{" "}
-          <strong className="text-espresso">eloura2026</strong>
-        </p>
       </div>
     </div>
   );

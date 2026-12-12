@@ -145,6 +145,38 @@ export async function POST(request: Request) {
 
     const today = getTodayIstDate();
 
+    // Prevent duplicate active queue passes for the same phone number today
+    const existingActive = await prisma.waitlistEntry.findFirst({
+      where: {
+        queueDate: today,
+        guestPhone,
+        status: { in: ["WAITING", "NOTIFIED"] },
+      },
+    });
+
+    if (existingActive) {
+      const partiesAhead = await prisma.waitlistEntry.count({
+        where: {
+          queueDate: today,
+          status: "WAITING",
+          queueNumber: { lt: existingActive.queueNumber },
+        },
+      });
+      return NextResponse.json(
+        {
+          entry: {
+            ...existingActive,
+            notifiedAt: existingActive.notifiedAt?.toISOString() ?? null,
+            seatedAt: existingActive.seatedAt?.toISOString() ?? null,
+            createdAt: existingActive.createdAt.toISOString(),
+          },
+          partiesAhead,
+          duplicate: true,
+        },
+        { status: 200 }
+      );
+    }
+
     const result = await prisma.$transaction(async (tx) => {
       const [agg, waitingAhead] = await Promise.all([
         tx.waitlistEntry.aggregate({
