@@ -4,7 +4,6 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { Phone, MessageCircle, Check, Clock } from "lucide-react";
 import { buildWhatsAppUrl, formatEventDate } from "@/lib/format";
-import { ShaderCard } from "./reactbits/ShaderCard";
 
 interface ReservationSectionProps {
   brandName: string;
@@ -125,9 +124,8 @@ export function ReservationSection({
       className="py-24 sm:py-32 px-5 sm:px-10 bg-limestone text-espresso border-t border-black/[0.06]"
     >
       <div className="max-w-[1240px] mx-auto">
-        {/* Luminous Flame Shader Card + Liquid Glass Host Desk */}
-        <ShaderCard>
-          <div className="grid grid-cols-1 lg:grid-cols-12">
+        {/* Apple Liquid Glass Split Host Desk Card */}
+        <div className="liquid-glass rounded-3xl overflow-hidden grid grid-cols-1 lg:grid-cols-12">
           {/* LEFT LEDGER (4 Cols): Concierge Desk */}
           <div className="lg:col-span-4 p-8 sm:p-10 border-b lg:border-b-0 lg:border-r border-black/[0.06] flex flex-col justify-between bg-[#FAFAFC] space-y-8">
             <div className="space-y-4">
@@ -274,8 +272,8 @@ export function ReservationSection({
                 <form onSubmit={handleSubmit} className="space-y-8">
                   {/* 1. Party Size Tactile Pills */}
                   <div>
-                    <label className="block text-[10px] uppercase tracking-[0.28em] text-taupe mb-3">
-                      01 · Select Party Size
+                    <label className="block text-xs font-medium text-taupe mb-3">
+                      01 · Party Size
                     </label>
                     <div className="flex flex-wrap gap-2">
                       {PARTY_SIZES.map((n) => {
@@ -301,7 +299,7 @@ export function ReservationSection({
                   {/* 2. Date & Time Slot Chips */}
                   <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
                     <div className="md:col-span-4">
-                      <label className="block text-[10px] uppercase tracking-[0.28em] text-taupe mb-3">
+                      <label className="block text-xs font-medium text-taupe mb-3">
                         02 · Date *
                       </label>
                       <input
@@ -314,8 +312,8 @@ export function ReservationSection({
                     </div>
 
                     <div className="md:col-span-8">
-                      <label className="block text-[10px] uppercase tracking-[0.28em] text-taupe mb-3">
-                        03 · Preferred Seating Time
+                      <label className="block text-xs font-medium text-taupe mb-3">
+                        03 · Seating Time
                       </label>
                       <div className="grid grid-cols-4 gap-2">
                         {TIME_SLOTS.map((slot) => {
@@ -341,8 +339,8 @@ export function ReservationSection({
 
                   {/* 3. Architectural Seating Zone Cards */}
                   <div>
-                    <label className="block text-[10px] uppercase tracking-[0.28em] text-taupe mb-3">
-                      04 · Architectural Zone
+                    <label className="block text-xs font-medium text-taupe mb-3">
+                      04 · Seating Area
                     </label>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                       {SEATING_ZONES.map((zone) => {
@@ -445,8 +443,7 @@ export function ReservationSection({
                 </form>
               )}
             </div>
-          </div>
-        </ShaderCard>
+        </div>
       </div>
     </section>
   );
