@@ -96,10 +96,6 @@ export function EditorialManifesto({ content }: { content: SiteContent }) {
                 tables beneath{" "}
                 <span className="text-walnut">crimson thread</span>.
               </h2>
-
-              <p className="text-[15px] sm:text-base text-taupe font-normal leading-relaxed max-w-2xl">
-                {content.storyBody}
-              </p>
             </div>
 
             {/* Interactive Three-Kitchen Architectural Ledger (Liquid Glass Panel) */}

@@ -184,10 +184,6 @@ export function MenuSection({ categories }: { categories: MenuCategoryDTO[] }) {
               </div>
             </div>
 
-            <p className="text-xs sm:text-sm text-taupe font-light mb-8 max-w-xl leading-relaxed">
-              {activeMeta.note}
-            </p>
-
             {/* Unboxed Dotted-Leader Tasting List */}
             <AnimatePresence mode="wait">
               <motion.div
@@ -275,11 +271,8 @@ export function MenuSection({ categories }: { categories: MenuCategoryDTO[] }) {
                         </div>
                       </div>
 
-                      <div className="flex items-baseline justify-between gap-4 mt-1">
-                        <p className="text-xs sm:text-[13px] text-taupe font-light leading-relaxed max-w-lg">
-                          {item.description}
-                        </p>
-                        <span className="text-[9px] uppercase tracking-[0.22em] text-taupe/60 shrink-0 hidden sm:inline">
+                      <div className="mt-0.5">
+                        <span className="text-[11px] font-medium text-taupe/70">
                           {item.sectionName}
                         </span>
                       </div>

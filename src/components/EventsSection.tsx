@@ -118,39 +118,22 @@ export function EventsSection({ events, whatsappNumber }: EventsSectionProps) {
                       </span>
                     </div>
 
-                    {/* CENTER BILL (7 Cols): Programme Typography & Highlights */}
-                    <div className="lg:col-span-7 p-6 sm:p-8 lg:px-10 flex flex-col justify-between space-y-5">
-                      <div className="space-y-2.5">
-                        <div className="flex flex-wrap items-center gap-3 text-[9px] uppercase tracking-[0.28em]">
-                          <span className="px-2.5 py-1 bg-champagne/12 border border-champagne/30 text-champagne">
-                            {ev.category}
-                          </span>
-                          <span className="text-cream/65">{ev.zone}</span>
-                          <span className="text-cream/40">·</span>
-                          <span className="text-cream/65">
-                            {ev.startTime} – {ev.endTime}
-                          </span>
-                        </div>
-
-                        <h3 className="font-display text-3xl sm:text-4xl font-light text-cream group-hover:text-champagne transition-colors leading-tight">
-                          <Link href={`/events/${ev.slug}`}>{ev.title}</Link>
-                        </h3>
-
-                        <p className="text-xs sm:text-sm text-cream/70 font-light leading-relaxed max-w-2xl">
-                          {ev.subtitle}
-                        </p>
+                    {/* CENTER BILL (7 Cols): Essential Event Title & Venue Only */}
+                    <div className="lg:col-span-7 p-6 sm:p-8 lg:px-10 flex flex-col justify-center space-y-3">
+                      <div className="flex flex-wrap items-center gap-3 text-[10px] uppercase tracking-[0.22em]">
+                        <span className="px-2.5 py-1 rounded-full bg-champagne/15 text-champagne font-medium">
+                          {ev.category}
+                        </span>
+                        <span className="text-cream/70">{ev.zone}</span>
+                        <span className="text-cream/40">·</span>
+                        <span className="text-cream/70">
+                          {ev.startTime} – {ev.endTime}
+                        </span>
                       </div>
 
-                      {highlights.length > 0 && (
-                        <div className="flex flex-wrap gap-x-6 gap-y-1.5 pt-3 border-t border-cream/10 text-[11px] text-cream/60 font-light">
-                          {highlights.map((h) => (
-                            <span key={h} className="inline-flex items-center gap-2">
-                              <span className="w-1 h-1 rounded-full bg-champagne" />
-                              {h}
-                            </span>
-                          ))}
-                        </div>
-                      )}
+                      <h3 className="font-display text-3xl sm:text-4xl font-semibold text-cream group-hover:text-champagne transition-colors leading-tight">
+                        <Link href={`/events/${ev.slug}`}>{ev.title}</Link>
+                      </h3>
                     </div>
 
                     {/* RIGHT STUB (3 Cols): Inventory Meter & Instant Pass Booking */}

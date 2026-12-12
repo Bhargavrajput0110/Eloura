@@ -117,21 +117,13 @@ export function SpacesGallery({ spaces: _spaces }: { spaces?: SpaceCard[] }) {
               </div>
             </div>
 
-            <div className="mt-6 space-y-2.5">
-              <div className="flex items-baseline justify-between gap-4">
-                <h3 className="font-display text-3xl font-light text-cream">
-                  {ARCHITECTURAL_STUDIES[0].title}
-                </h3>
-                <span className="text-[10px] uppercase tracking-[0.22em] text-champagne/80 shrink-0">
-                  {ARCHITECTURAL_STUDIES[0].zone}
-                </span>
-              </div>
-              <p className="text-xs sm:text-[13px] text-cream/65 font-light leading-relaxed">
-                {ARCHITECTURAL_STUDIES[0].description}
-              </p>
-              <p className="text-[10px] uppercase tracking-[0.22em] text-cream/45 pt-1">
-                {ARCHITECTURAL_STUDIES[0].materials}
-              </p>
+            <div className="mt-5 flex items-baseline justify-between gap-4">
+              <h3 className="font-display text-2xl sm:text-3xl font-semibold text-cream">
+                {ARCHITECTURAL_STUDIES[0].title}
+              </h3>
+              <span className="text-xs font-medium text-champagne/80 shrink-0">
+                {ARCHITECTURAL_STUDIES[0].zone}
+              </span>
             </div>
           </div>
 
@@ -161,18 +153,13 @@ export function SpacesGallery({ spaces: _spaces }: { spaces?: SpaceCard[] }) {
                 </div>
               </div>
 
-              <div className="mt-6 space-y-2.5">
-                <div className="flex flex-wrap items-baseline justify-between gap-4">
-                  <h3 className="font-display text-3xl sm:text-4xl font-light text-cream">
-                    {ARCHITECTURAL_STUDIES[1].title}
-                  </h3>
-                  <span className="text-[10px] uppercase tracking-[0.22em] text-champagne/80">
-                    {ARCHITECTURAL_STUDIES[1].zone}
-                  </span>
-                </div>
-                <p className="text-xs sm:text-[13px] text-cream/65 font-light leading-relaxed max-w-2xl">
-                  {ARCHITECTURAL_STUDIES[1].description}
-                </p>
+              <div className="mt-5 flex flex-wrap items-baseline justify-between gap-4">
+                <h3 className="font-display text-2xl sm:text-3xl font-semibold text-cream">
+                  {ARCHITECTURAL_STUDIES[1].title}
+                </h3>
+                <span className="text-xs font-medium text-champagne/80">
+                  {ARCHITECTURAL_STUDIES[1].zone}
+                </span>
               </div>
             </div>
 

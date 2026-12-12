@@ -138,9 +138,8 @@ export function ReservationSection({
                 Hold a table at {brandName}.
               </h2>
 
-              <p className="text-sm text-taupe font-normal leading-relaxed">
-                Select your party size, seating time, and zone. Our host desk confirms
-                personally via WhatsApp or telephone — zero advance deposit required.
+              <p className="text-xs font-medium text-taupe">
+                Zero advance deposit · Confirmed via WhatsApp or call.
               </p>
             </div>
 
