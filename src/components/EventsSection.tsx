@@ -168,7 +168,7 @@ export function EventsSection({ events, whatsappNumber }: EventsSectionProps) {
                           type="button"
                           disabled={remaining === 0}
                           onClick={() => setBookingEvent(ev)}
-                          className="w-full inline-flex items-center justify-center gap-2 bg-cream hover:bg-champagne disabled:opacity-40 text-burgundy-deep text-[10px] uppercase tracking-[0.26em] font-medium py-3.5 px-5 transition"
+                          className="w-full inline-flex items-center justify-center gap-2 bg-cream hover:bg-champagne disabled:opacity-40 text-burgundy-deep text-xs font-medium py-3.5 px-5 rounded-full transition"
                         >
                           <Ticket className="w-3.5 h-3.5" />
                           {remaining === 0 ? "Sold Out" : "Issue QR Pass"}

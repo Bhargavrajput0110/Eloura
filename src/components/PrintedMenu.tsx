@@ -146,7 +146,7 @@ export function PrintedMenu({
                 key={f.key}
                 type="button"
                 onClick={() => setFilterMode(f.key)}
-                className={`text-[10px] uppercase tracking-[0.22em] px-4 py-1.5 border transition ${
+                className={`text-xs font-medium px-4 py-1.5 rounded-full border transition ${
                   filterMode === f.key
                     ? f.key === "JAIN"
                       ? "bg-olive text-cream border-olive"
@@ -166,7 +166,7 @@ export function PrintedMenu({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search all 181 dishes & drinks..."
-              className="w-full bg-cream border border-espresso/18 pl-9 pr-8 py-1.5 text-xs text-espresso placeholder:text-taupe/70 focus:outline-none focus:border-terracotta"
+              className="w-full bg-cream rounded-full border border-espresso/15 pl-9 pr-8 py-2 text-xs text-espresso placeholder:text-taupe/70 focus:outline-none focus:border-terracotta"
             />
             {query && (
               <button

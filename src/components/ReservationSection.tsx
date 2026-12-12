@@ -170,7 +170,7 @@ export function ReservationSection({
                 <div className="flex flex-col gap-2.5">
                   <Link
                     href="/waitlist"
-                    className="inline-flex items-center justify-center gap-2 bg-burgundy hover:bg-terracotta text-cream text-[10px] uppercase tracking-[0.24em] py-3.5 px-5 transition"
+                    className="inline-flex items-center justify-center gap-2 bg-burgundy hover:bg-terracotta text-cream text-xs font-medium py-3.5 px-5 rounded-full transition"
                   >
                     <Clock className="w-3.5 h-3.5 text-champagne" />
                     At the Door? Join Live Waitlist
@@ -182,14 +182,14 @@ export function ReservationSection({
                     )}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-2 bg-olive hover:bg-espresso text-cream text-[10px] uppercase tracking-[0.24em] py-3.5 px-5 transition"
+                    className="inline-flex items-center justify-center gap-2 bg-olive hover:bg-espresso text-cream text-xs font-medium py-3.5 px-5 rounded-full transition"
                   >
                     <MessageCircle className="w-3.5 h-3.5" />
                     Direct WhatsApp Concierge
                   </a>
                   <a
                     href={`tel:${phone.replace(/\s+/g, "")}`}
-                    className="inline-flex items-center justify-center gap-2 border border-espresso/22 hover:border-espresso text-espresso text-[10px] uppercase tracking-[0.24em] py-3 px-5 transition"
+                    className="inline-flex items-center justify-center gap-2 border border-espresso/15 hover:border-espresso bg-white/70 text-espresso text-xs font-medium py-3 px-5 rounded-full transition"
                   >
                     <Phone className="w-3.5 h-3.5" />
                     {phone}
@@ -283,10 +283,10 @@ export function ReservationSection({
                             key={n}
                             type="button"
                             onClick={() => setGuests(n)}
-                            className={`w-12 h-11 text-xs font-medium border transition ${
+                            className={`w-11 h-11 rounded-full text-xs font-medium border transition ${
                               active
                                 ? "bg-burgundy text-cream border-burgundy"
-                                : "bg-transparent text-espresso border-espresso/18 hover:border-terracotta"
+                                : "bg-limestone/70 text-espresso border-transparent hover:border-espresso/25"
                             }`}
                           >
                             {n === 12 ? "12+" : n}
@@ -307,7 +307,7 @@ export function ReservationSection({
                         type="date"
                         value={date}
                         onChange={(e) => setDate(e.target.value)}
-                        className="w-full bg-limestone/60 border border-espresso/20 px-3.5 py-2.5 text-xs text-espresso focus:outline-none focus:border-terracotta transition"
+                        className="w-full bg-limestone/70 rounded-2xl border border-transparent px-4 py-2.5 text-xs text-espresso focus:outline-none focus:border-espresso/30 transition"
                       />
                     </div>
 
@@ -323,10 +323,10 @@ export function ReservationSection({
                               key={slot}
                               type="button"
                               onClick={() => setTimeSlot(slot)}
-                              className={`py-2.5 px-2 text-[11px] tracking-wide border transition ${
+                              className={`py-2.5 px-2 rounded-full text-[11px] font-medium border transition ${
                                 active
                                   ? "bg-espresso text-cream border-espresso"
-                                  : "bg-transparent text-espresso/80 border-espresso/16 hover:border-terracotta"
+                                  : "bg-limestone/70 text-espresso/80 border-transparent hover:border-espresso/25"
                               }`}
                             >
                               {slot}
@@ -350,10 +350,10 @@ export function ReservationSection({
                             key={zone.name}
                             type="button"
                             onClick={() => setSeatingPreference(zone.name)}
-                            className={`p-3.5 text-left border transition flex items-center justify-between ${
+                            className={`p-3.5 rounded-2xl text-left border transition flex items-center justify-between ${
                               active
-                                ? "border-terracotta bg-blush-soft/35"
-                                : "border-espresso/15 hover:border-espresso/40"
+                                ? "border-terracotta bg-blush-soft/40"
+                                : "border-transparent bg-limestone/70 hover:border-espresso/25"
                             }`}
                           >
                             <div>
@@ -378,9 +378,9 @@ export function ReservationSection({
                   </div>
 
                   {/* 4. Guest Contact Details */}
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 pt-1">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-1">
                     <div>
-                      <label className="block text-[10px] uppercase tracking-[0.24em] text-taupe mb-1.5">
+                      <label className="block text-xs font-medium text-taupe mb-1.5">
                         Guest Name *
                       </label>
                       <input
@@ -389,11 +389,11 @@ export function ReservationSection({
                         value={guestName}
                         onChange={(e) => setGuestName(e.target.value)}
                         placeholder="Full name"
-                        className="w-full bg-transparent border-b border-espresso/25 py-2 text-sm focus:outline-none focus:border-terracotta transition"
+                        className="w-full bg-limestone/70 rounded-2xl border border-transparent px-4 py-2.5 text-sm focus:outline-none focus:border-espresso/30 transition"
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] uppercase tracking-[0.24em] text-taupe mb-1.5">
+                      <label className="block text-xs font-medium text-taupe mb-1.5">
                         Phone / WhatsApp *
                       </label>
                       <input
@@ -402,11 +402,11 @@ export function ReservationSection({
                         value={guestPhone}
                         onChange={(e) => setGuestPhone(e.target.value)}
                         placeholder="+91 98200 12345"
-                        className="w-full bg-transparent border-b border-espresso/25 py-2 text-sm focus:outline-none focus:border-terracotta transition"
+                        className="w-full bg-limestone/70 rounded-2xl border border-transparent px-4 py-2.5 text-sm focus:outline-none focus:border-espresso/30 transition"
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] uppercase tracking-[0.24em] text-taupe mb-1.5">
+                      <label className="block text-xs font-medium text-taupe mb-1.5">
                         Occasion / Jain Note
                       </label>
                       <input
@@ -417,7 +417,7 @@ export function ReservationSection({
                           setOccasion(e.target.value);
                         }}
                         placeholder="Birthday, Jain prep, allergies..."
-                        className="w-full bg-transparent border-b border-espresso/25 py-2 text-sm focus:outline-none focus:border-terracotta transition"
+                        className="w-full bg-limestone/70 rounded-2xl border border-transparent px-4 py-2.5 text-sm focus:outline-none focus:border-espresso/30 transition"
                       />
                     </div>
                   </div>

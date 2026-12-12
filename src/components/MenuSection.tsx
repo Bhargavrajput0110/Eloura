@@ -262,7 +262,7 @@ export function MenuSection({ categories }: { categories: MenuCategoryDTO[] }) {
                                 })
                               }
                               aria-label={`Add ${item.name} to order`}
-                              className="w-7 h-7 inline-flex items-center justify-center border border-espresso/22 text-espresso/75 hover:border-terracotta hover:bg-terracotta hover:text-cream transition"
+                              className="w-8 h-8 rounded-full inline-flex items-center justify-center border border-espresso/20 text-espresso/75 hover:border-terracotta hover:bg-terracotta hover:text-cream transition"
                               title="Add to takeaway bag"
                             >
                               <Plus className="w-3.5 h-3.5" />
@@ -286,7 +286,7 @@ export function MenuSection({ categories }: { categories: MenuCategoryDTO[] }) {
             <div className="mt-12 pt-8 border-t border-espresso/15 flex flex-wrap items-center justify-between gap-5">
               <Link
                 href="/menu"
-                className="inline-flex items-center gap-2 bg-espresso hover:bg-terracotta text-cream text-[10px] uppercase tracking-[0.26em] px-7 py-4 transition"
+                className="inline-flex items-center gap-2 bg-espresso hover:bg-terracotta text-cream text-xs font-medium px-7 py-3.5 rounded-full transition"
               >
                 Open Bound Menu ({totalDishes} Dishes)
                 <ArrowUpRight className="w-3.5 h-3.5" />
