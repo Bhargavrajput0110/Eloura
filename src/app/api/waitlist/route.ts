@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getAdminSession } from "@/lib/auth";
 import { generateCode, getTodayIstDate } from "@/lib/format";
+import { checkRateLimit } from "@/lib/rate-limit";
+import { waitlistCreateSchema } from "@/lib/validation";
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -125,22 +127,21 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const limited = checkRateLimit(request, "waitlist", 10, 60_000);
+  if (limited) return limited;
+
   try {
     const body = await request.json();
-    const guestName = String(body.guestName || "").trim();
-    const guestPhone = String(body.guestPhone || "").trim();
-    const guests = Math.max(1, Math.min(25, Math.round(Number(body.guests) || 2)));
-    const seatingPreference = String(
-      body.seatingPreference || "First Available"
-    ).trim();
-    const notes = body.notes ? String(body.notes).trim() : null;
-
-    if (!guestName || !guestPhone) {
+    const parsed = waitlistCreateSchema.safeParse(body);
+    if (!parsed.success) {
       return NextResponse.json(
-        { error: "Name and mobile number are required to join the waiting list." },
+        { error: parsed.error.issues[0]?.message || "Invalid waitlist input." },
         { status: 400 }
       );
     }
+
+    const { guestName, guestPhone, guests, seatingPreference } = parsed.data;
+    const notes = parsed.data.notes || null;
 
     const today = getTodayIstDate();
 

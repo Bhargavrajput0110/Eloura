@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getAdminSession } from "@/lib/auth";
 import { generateCode } from "@/lib/format";
+import { checkRateLimit } from "@/lib/rate-limit";
+import { reservationCreateSchema } from "@/lib/validation";
 
 export async function GET() {
   const session = await getAdminSession();
@@ -21,31 +23,31 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const limited = checkRateLimit(request, "reservations", 10, 60_000);
+  if (limited) return limited;
+
   try {
     const body = await request.json();
-    const guestName = String(body.guestName || "").trim();
-    const guestPhone = String(body.guestPhone || "").trim();
-    const guestEmail = body.guestEmail ? String(body.guestEmail).trim() : null;
-    const date = String(body.date || "").trim();
-    const timeSlot = String(body.timeSlot || "").trim();
-    const guests = Math.max(1, Math.min(30, Math.round(Number(body.guests) || 2)));
-    const seatingPreference = String(body.seatingPreference || "Main Dining Room").trim();
-    const occasion = body.occasion ? String(body.occasion).trim() : null;
-    const message = body.message ? String(body.message).trim() : null;
-
-    let status = "PENDING";
-    if (body.status) {
-      const session = await getAdminSession();
-      if (session) {
-        status = String(body.status).trim();
-      }
-    }
-
-    if (!guestName || !guestPhone || !date || !timeSlot) {
+    const parsed = reservationCreateSchema.safeParse(body);
+    if (!parsed.success) {
       return NextResponse.json(
-        { error: "Name, phone number, date, and time are required." },
+        { error: parsed.error.issues[0]?.message || "Invalid reservation details." },
         { status: 400 }
       );
+    }
+
+    const { guestName, guestPhone, date, timeSlot, guests, seatingPreference } =
+      parsed.data;
+    const guestEmail = parsed.data.guestEmail || null;
+    const occasion = parsed.data.occasion || null;
+    const message = parsed.data.message || null;
+
+    let status = "PENDING";
+    if (parsed.data.status) {
+      const session = await getAdminSession();
+      if (session) {
+        status = parsed.data.status;
+      }
     }
 
     const reservation = await prisma.reservation.create({

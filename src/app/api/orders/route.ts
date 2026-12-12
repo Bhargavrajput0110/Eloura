@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getAdminSession } from "@/lib/auth";
 import { generateCode } from "@/lib/format";
+import { checkRateLimit } from "@/lib/rate-limit";
+import { foodOrderCreateSchema } from "@/lib/validation";
 
 export async function GET() {
   const session = await getAdminSession();
@@ -22,22 +24,28 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const limited = checkRateLimit(request, "orders", 10, 60_000);
+  if (limited) return limited;
+
   try {
     const body = await request.json();
-    const customerName = String(body.customerName || "").trim();
-    const customerPhone = String(body.customerPhone || "").trim();
-    const fulfillmentType = body.fulfillmentType === "DELIVERY" ? "DELIVERY" : "PICKUP";
-    const deliveryAddress = body.deliveryAddress ? String(body.deliveryAddress).trim() : null;
-    const scheduledTime = String(body.scheduledTime || "ASAP").trim();
-    const notes = body.notes ? String(body.notes).trim() : null;
-    const rawItems = Array.isArray(body.items) ? body.items : [];
-
-    if (!customerName || !customerPhone) {
+    const parsed = foodOrderCreateSchema.safeParse(body);
+    if (!parsed.success) {
       return NextResponse.json(
-        { error: "Please enter your name and phone number." },
+        { error: parsed.error.issues[0]?.message || "Invalid order details." },
         { status: 400 }
       );
     }
+
+    const {
+      customerName,
+      customerPhone,
+      fulfillmentType,
+      scheduledTime,
+      items: rawItems,
+    } = parsed.data;
+    const deliveryAddress = parsed.data.deliveryAddress || null;
+    const notes = parsed.data.notes || null;
 
     if (fulfillmentType === "DELIVERY" && !deliveryAddress) {
       return NextResponse.json(
@@ -46,16 +54,9 @@ export async function POST(request: Request) {
       );
     }
 
-    if (rawItems.length === 0) {
-      return NextResponse.json(
-        { error: "Your order bag is empty." },
-        { status: 400 }
-      );
-    }
-
     // Validate items against database prices to ensure integrity
     const itemIds = rawItems
-      .map((i: { menuItemId?: string }) => String(i.menuItemId || ""))
+      .map((i) => String(i.menuItemId || ""))
       .filter(Boolean);
     const dbItems = await prisma.menuItem.findMany({
       where: { id: { in: itemIds }, isAvailable: true },

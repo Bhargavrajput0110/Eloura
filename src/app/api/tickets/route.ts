@@ -4,6 +4,8 @@ import { prisma } from "@/lib/prisma";
 import { getAdminSession } from "@/lib/auth";
 import { generateCode } from "@/lib/format";
 import { processTicketPayment, type PaymentMode } from "@/lib/payment";
+import { checkRateLimit } from "@/lib/rate-limit";
+import { ticketOrderCreateSchema } from "@/lib/validation";
 
 export async function GET() {
   const session = await getAdminSession();
@@ -27,24 +29,24 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const limited = checkRateLimit(request, "tickets", 10, 60_000);
+  if (limited) return limited;
+
   try {
     const body = await request.json();
-    const eventId = String(body.eventId || "");
-    const tierId = String(body.tierId || "");
-    const guestName = String(body.guestName || "").trim();
-    const guestEmail = String(body.guestEmail || "").trim();
-    const guestPhone = String(body.guestPhone || "").trim();
-    const quantity = Math.max(1, Math.min(10, Math.round(Number(body.quantity) || 1)));
-    const paymentMode: PaymentMode =
-      body.paymentMode === "PAY_AT_VENUE" ? "PAY_AT_VENUE" : "DEMO_INSTANT";
-    const notes = body.notes ? String(body.notes).trim() : null;
-
-    if (!eventId || !tierId || !guestName || !guestEmail || !guestPhone) {
+    const parsed = ticketOrderCreateSchema.safeParse(body);
+    if (!parsed.success) {
       return NextResponse.json(
-        { error: "Please fill in your name, email, phone, and ticket tier." },
+        { error: parsed.error.issues[0]?.message || "Invalid ticket booking details." },
         { status: 400 }
       );
     }
+
+    const { eventId, tierId, guestName, guestEmail, guestPhone, quantity } =
+      parsed.data;
+    const paymentMode: PaymentMode =
+      parsed.data.paymentMode === "PAY_AT_VENUE" ? "PAY_AT_VENUE" : "DEMO_INSTANT";
+    const notes = parsed.data.notes || null;
 
     const tier = await prisma.ticketTier.findFirst({
       where: { id: tierId, eventId },
