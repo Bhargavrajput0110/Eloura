@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { Phone, MessageCircle, Check, Clock } from "lucide-react";
 import { buildWhatsAppUrl, formatEventDate } from "@/lib/format";
+import { ShaderCard } from "./reactbits/ShaderCard";
 
 interface ReservationSectionProps {
   brandName: string;
@@ -124,8 +125,9 @@ export function ReservationSection({
       className="py-24 sm:py-32 px-5 sm:px-10 bg-limestone text-espresso border-t border-black/[0.06]"
     >
       <div className="max-w-[1240px] mx-auto">
-        {/* Apple Liquid Glass Split Host Desk Card */}
-        <div className="liquid-glass rounded-3xl overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+        {/* Luminous Flame Shader Card + Liquid Glass Host Desk */}
+        <ShaderCard>
+          <div className="grid grid-cols-1 lg:grid-cols-12">
           {/* LEFT LEDGER (4 Cols): Concierge Desk */}
           <div className="lg:col-span-4 p-8 sm:p-10 border-b lg:border-b-0 lg:border-r border-black/[0.06] flex flex-col justify-between bg-[#FAFAFC] space-y-8">
             <div className="space-y-4">
@@ -443,7 +445,8 @@ export function ReservationSection({
                 </form>
               )}
             </div>
-        </div>
+          </div>
+        </ShaderCard>
       </div>
     </section>
   );
