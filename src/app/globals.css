@@ -1,27 +1,27 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-serif: "Cormorant Garamond", Georgia, serif;
-  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-serif: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
 
-  /* ELÓURA Official Palette: Real Menu Cover Burgundy + Interior Terracotta + Limestone */
-  --color-burgundy: #340E14;
-  --color-burgundy-deep: #22090D;
-  --color-champagne: #C9AC82;
-  --color-limestone: #F6EFE6;
-  --color-sand: #ECE0D0;
-  --color-cream: #FBF7F0;
-  --color-espresso: #241612;
-  --color-walnut: #432B21;
-  --color-taupe: #755E52;
-  --color-terracotta: #9E321F;
-  --color-terracotta-deep: #7B2314;
-  --color-sienna: #C14A2B;
+  /* ELÓURA × Apple Store Comfort Palette */
+  --color-burgundy: #1D1D1F;
+  --color-burgundy-deep: #111113;
+  --color-champagne: #D2B48C;
+  --color-limestone: #F5F5F7;
+  --color-sand: #E8E8ED;
+  --color-cream: #FFFFFF;
+  --color-espresso: #1D1D1F;
+  --color-walnut: #424245;
+  --color-taupe: #6E6E73;
+  --color-terracotta: #8F2D22;
+  --color-terracotta-deep: #6E1F16;
+  --color-sienna: #B23A2B;
   --color-amber: #D7923C;
-  --color-olive: #4C5D45;
-  --color-sage: #859478;
+  --color-olive: #2D6A4F;
+  --color-sage: #52796F;
   --color-blush: #E8B4A6;
-  --color-blush-soft: #F3DCD5;
+  --color-blush-soft: #F5E6E3;
 }
 
 html {
@@ -29,16 +29,18 @@ html {
 }
 
 body {
-  background-color: #F6EFE6;
-  color: #241612;
-  font-family: "DM Sans", system-ui, -apple-system, sans-serif;
+  background-color: #F5F5F7;
+  color: #1D1D1F;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
   overflow-x: hidden;
 }
 
 .font-display {
-  font-family: "Cormorant Garamond", Georgia, serif;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
+  letter-spacing: -0.025em;
 }
 
 /* React Bits ShinyText sweep */

@@ -72,9 +72,9 @@ export function SpacesGallery({ spaces: _spaces }: { spaces?: SpaceCard[] }) {
               <span className="w-8 h-px bg-champagne/45" />
               <span>Spatial Architecture</span>
             </div>
-            <h2 className="font-display text-4xl sm:text-6xl font-light text-cream leading-[0.98]">
+            <h2 className="font-display text-4xl sm:text-5xl font-semibold text-cream leading-tight">
               Designed in warm shadow,{" "}
-              <span className="italic text-champagne">kiln clay</span> &amp; suspended light.
+              <span className="text-champagne">kiln clay</span> &amp; suspended light.
             </h2>
           </div>
 

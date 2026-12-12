@@ -48,8 +48,8 @@ export function EventsSection({ events, whatsappNumber }: EventsSectionProps) {
               <span className="w-8 h-px bg-champagne/50" />
               <span>Ticketed Supper Club &amp; Vinyl Programme</span>
             </div>
-            <h2 className="font-display text-4xl sm:text-6xl font-light text-cream leading-[0.98]">
-              After-dark <span className="italic text-champagne">listening sessions</span>{" "}
+            <h2 className="font-display text-4xl sm:text-5xl font-semibold text-cream leading-tight">
+              After-dark <span className="text-champagne">listening sessions</span>{" "}
               &amp; long-table suppers.
             </h2>
           </div>
@@ -87,7 +87,7 @@ export function EventsSection({ events, whatsappNumber }: EventsSectionProps) {
               return (
                 <article
                   key={ev.id}
-                  className="relative bg-[#1E060A] border border-champagne/22 hover:border-champagne/55 transition-colors group"
+                  className="relative rounded-3xl overflow-hidden bg-[#1E060A] border border-champagne/22 hover:border-champagne/55 transition-colors group"
                 >
                   <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
                     {/* LEFT STUB (2 Cols): Monumental Date Numeral */}

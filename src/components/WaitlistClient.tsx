@@ -221,32 +221,32 @@ export function WaitlistClient({
   }
 
   return (
-    <div className="max-w-[1180px] mx-auto px-4 sm:px-8 pb-24">
-      {/* Live Door Queue Metrics Bar */}
-      <div className="grid grid-cols-3 border border-espresso/18 bg-cream mb-10 divide-x divide-espresso/15">
-        <div className="p-4 sm:p-6 text-center">
-          <p className="text-[9px] uppercase tracking-[0.26em] text-taupe">
+    <div className="max-w-[1120px] mx-auto px-4 sm:px-8 pb-24">
+      {/* Apple Store Style Live Door Queue Metrics Cards */}
+      <div className="grid grid-cols-3 gap-3 sm:gap-5 mb-10">
+        <div className="bg-cream rounded-2xl sm:rounded-3xl p-5 sm:p-7 text-center shadow-[0_4px_24px_rgba(0,0,0,0.04)] border border-black/[0.06]">
+          <p className="text-[11px] sm:text-xs font-medium text-taupe">
             Parties Waiting
           </p>
-          <p className="font-display text-3xl sm:text-5xl font-light text-espresso mt-1 tabular-nums">
+          <p className="font-display text-3xl sm:text-5xl font-semibold text-espresso mt-1.5 tabular-nums">
             {summary.waitingCount}
           </p>
         </div>
-        <div className="p-4 sm:p-6 text-center">
-          <p className="text-[9px] uppercase tracking-[0.26em] text-taupe">
-            Last Called #
+        <div className="bg-cream rounded-2xl sm:rounded-3xl p-5 sm:p-7 text-center shadow-[0_4px_24px_rgba(0,0,0,0.04)] border border-black/[0.06]">
+          <p className="text-[11px] sm:text-xs font-medium text-taupe">
+            Last Called
           </p>
-          <p className="font-display text-3xl sm:text-5xl font-light text-terracotta mt-1 tabular-nums">
+          <p className="font-display text-3xl sm:text-5xl font-semibold text-terracotta mt-1.5 tabular-nums">
             {summary.lastCalledNumber > 0
               ? `#${String(summary.lastCalledNumber).padStart(2, "0")}`
               : "—"}
           </p>
         </div>
-        <div className="p-4 sm:p-6 text-center">
-          <p className="text-[9px] uppercase tracking-[0.26em] text-taupe">
+        <div className="bg-cream rounded-2xl sm:rounded-3xl p-5 sm:p-7 text-center shadow-[0_4px_24px_rgba(0,0,0,0.04)] border border-black/[0.06]">
+          <p className="text-[11px] sm:text-xs font-medium text-taupe">
             Est. Door Wait
           </p>
-          <p className="font-display text-3xl sm:text-5xl font-light text-espresso mt-1 tabular-nums">
+          <p className="font-display text-3xl sm:text-5xl font-semibold text-espresso mt-1.5 tabular-nums">
             ~{summary.estimatedWaitMins}m
           </p>
         </div>
@@ -375,16 +375,16 @@ export function WaitlistClient({
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-          {/* LEFT (5 Cols): Door Stand Instructions (Matches Client's Standee Flow) */}
-          <div className="lg:col-span-5 bg-[#160E0B] text-cream p-8 sm:p-10 border border-champagne/20 space-y-7">
+          {/* LEFT (5 Cols): Apple-Style Dark Charcoal Instruction Card */}
+          <div className="lg:col-span-5 bg-[#1D1D1F] text-cream rounded-3xl p-8 sm:p-10 shadow-[0_8px_32px_rgba(0,0,0,0.12)] space-y-7">
             <div className="space-y-3">
-              <p className="text-[10px] uppercase tracking-[0.32em] text-champagne">
+              <p className="text-xs font-medium text-champagne">
                 Door Walk-In Queue · {city}
               </p>
-              <h2 className="font-display text-4xl font-light leading-tight">
+              <h2 className="font-display text-3xl sm:text-4xl font-semibold leading-tight">
                 How our waiting list works.
               </h2>
-              <p className="text-xs text-cream/70 font-light leading-relaxed">
+              <p className="text-sm text-cream/75 font-normal leading-relaxed">
                 No need to hover around the entrance. Check in from your phone, keep
                 your queue number, and browse our menu while we prepare your table.
               </p>
@@ -444,22 +444,22 @@ export function WaitlistClient({
             </div>
           </div>
 
-          {/* RIGHT (7 Cols): Fast Self-Service Check-In Form */}
-          <div className="lg:col-span-7 bg-cream border border-espresso/18 p-7 sm:p-11 space-y-7 shadow-[0_24px_60px_-38px_rgba(36,22,18,0.3)]">
+          {/* RIGHT (7 Cols): Apple-Style Rounded Check-In Card */}
+          <div className="lg:col-span-7 bg-cream rounded-3xl border border-black/[0.06] p-7 sm:p-11 space-y-7 shadow-[0_4px_24px_rgba(0,0,0,0.04)]">
             <div>
-              <p className="text-[10px] uppercase tracking-[0.32em] text-terracotta mb-1.5">
+              <p className="text-xs font-medium text-terracotta mb-1">
                 Instant Door Check-In · Next Token #{String(summary.nextQueueNumber).padStart(2, "0")}
               </p>
-              <h2 className="font-display text-3xl sm:text-4xl font-light text-espresso">
+              <h2 className="font-display text-3xl sm:text-4xl font-semibold text-espresso">
                 Join the Waiting List
               </h2>
             </div>
 
             <form onSubmit={handleJoin} className="space-y-6">
               <div>
-                <label className="flex items-center gap-2 text-[10px] uppercase tracking-[0.26em] text-taupe mb-3">
-                  <Users className="w-3.5 h-3.5 text-terracotta" />
-                  Number of Guests *
+                <label className="flex items-center gap-2 text-xs font-medium text-taupe mb-3">
+                  <Users className="w-4 h-4 text-terracotta" />
+                  Number of Guests
                 </label>
                 <div className="flex flex-wrap gap-2">
                   {PARTY_SIZES.map((n) => (
@@ -467,10 +467,10 @@ export function WaitlistClient({
                       key={n}
                       type="button"
                       onClick={() => setGuests(n)}
-                      className={`w-12 h-11 text-xs font-medium border transition ${
+                      className={`w-12 h-11 rounded-xl text-sm font-medium border transition ${
                         guests === n
-                          ? "bg-burgundy text-cream border-burgundy"
-                          : "bg-transparent text-espresso border-espresso/18 hover:border-terracotta"
+                          ? "bg-espresso text-cream border-espresso"
+                          : "bg-limestone text-espresso border-transparent hover:border-espresso/25"
                       }`}
                     >
                       {n === 10 ? "10+" : n}
@@ -479,9 +479,9 @@ export function WaitlistClient({
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div>
-                  <label className="block text-[10px] uppercase tracking-[0.24em] text-taupe mb-1.5">
+                  <label className="block text-xs font-medium text-taupe mb-1.5">
                     Your Name *
                   </label>
                   <input
@@ -490,12 +490,12 @@ export function WaitlistClient({
                     value={guestName}
                     onChange={(e) => setGuestName(e.target.value)}
                     placeholder="Full name"
-                    className="w-full bg-limestone/60 border border-espresso/20 px-4 py-3 text-sm focus:outline-none focus:border-terracotta transition"
+                    className="w-full bg-limestone rounded-xl border border-transparent px-4 py-3 text-[15px] focus:outline-none focus:border-espresso/30 focus:bg-white transition"
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] uppercase tracking-[0.24em] text-taupe mb-1.5">
-                    Mobile Number (For Call / WhatsApp) *
+                  <label className="block text-xs font-medium text-taupe mb-1.5">
+                    Mobile Number *
                   </label>
                   <input
                     required
@@ -503,13 +503,13 @@ export function WaitlistClient({
                     value={guestPhone}
                     onChange={(e) => setGuestPhone(e.target.value)}
                     placeholder="+91 98200 12345"
-                    className="w-full bg-limestone/60 border border-espresso/20 px-4 py-3 text-sm focus:outline-none focus:border-terracotta transition"
+                    className="w-full bg-limestone rounded-xl border border-transparent px-4 py-3 text-[15px] focus:outline-none focus:border-espresso/30 focus:bg-white transition"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-[10px] uppercase tracking-[0.24em] text-taupe mb-2.5">
+                <label className="block text-xs font-medium text-taupe mb-2.5">
                   Seating Preference
                 </label>
                 <div className="grid grid-cols-2 gap-2.5">
@@ -518,10 +518,10 @@ export function WaitlistClient({
                       key={opt}
                       type="button"
                       onClick={() => setSeatingPreference(opt)}
-                      className={`py-2.5 px-3.5 text-xs text-left border transition ${
+                      className={`py-3 px-4 rounded-xl text-sm text-left border transition ${
                         seatingPreference === opt
-                          ? "border-terracotta bg-blush-soft/35 text-espresso font-medium"
-                          : "border-espresso/16 text-taupe hover:text-espresso"
+                          ? "border-espresso bg-espresso/5 text-espresso font-medium"
+                          : "border-transparent bg-limestone text-taupe hover:text-espresso"
                       }`}
                     >
                       {opt}
@@ -531,15 +531,15 @@ export function WaitlistClient({
               </div>
 
               <div>
-                <label className="block text-[10px] uppercase tracking-[0.24em] text-taupe mb-1.5">
-                  Optional Note (Jain / Highchair / Standing Coffee First)
+                <label className="block text-xs font-medium text-taupe mb-1.5">
+                  Optional Note (Jain / Highchair / Coffee First)
                 </label>
                 <input
                   type="text"
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Optional preferences..."
-                  className="w-full bg-limestone/60 border border-espresso/20 px-4 py-2.5 text-sm focus:outline-none focus:border-terracotta transition"
+                  className="w-full bg-limestone rounded-xl border border-transparent px-4 py-3 text-[15px] focus:outline-none focus:border-espresso/30 focus:bg-white transition"
                 />
               </div>
 
@@ -552,7 +552,7 @@ export function WaitlistClient({
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full bg-burgundy hover:bg-terracotta disabled:opacity-50 text-cream py-4 text-[11px] uppercase tracking-[0.28em] font-medium transition"
+                className="w-full bg-espresso hover:bg-terracotta disabled:opacity-50 text-cream py-4 rounded-full text-sm font-medium transition"
               >
                 {submitting
                   ? "Assigning Queue Number..."

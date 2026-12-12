@@ -121,31 +121,28 @@ export function ReservationSection({
   return (
     <section
       id="reserve"
-      className="py-24 sm:py-34 px-5 sm:px-10 bg-[#EADCCB] text-espresso border-t border-espresso/12"
+      className="py-24 sm:py-32 px-5 sm:px-10 bg-limestone text-espresso border-t border-black/[0.06]"
     >
-      <div className="max-w-[1260px] mx-auto">
-        {/* Engraved Double-Border Physical Guestbook Postcard (Zero Repeated Room Photo) */}
-        <div className="border border-espresso/22 p-2 sm:p-3 bg-cream/50 shadow-[0_32px_70px_-42px_rgba(36,22,18,0.45)]">
-          <div className="bg-cream border border-espresso/15 grid grid-cols-1 lg:grid-cols-12">
-            {/* LEFT LEDGER (4 Cols): Concierge Desk Stamp & Direct Lines */}
-            <div className="lg:col-span-4 p-8 sm:p-11 border-b lg:border-b-0 lg:border-r border-espresso/14 flex flex-col justify-between bg-limestone/55 space-y-10">
-              <div className="space-y-5">
-                <div className="flex items-center justify-between text-[9px] uppercase tracking-[0.32em] text-terracotta">
-                  <span>05 — Host Desk</span>
-                  <span>No Prepayment</span>
-                </div>
-
-                <h2 className="font-display text-4xl sm:text-5xl font-light text-espresso leading-[1.02]">
-                  Hold a table at{" "}
-                  <span className="italic text-terracotta">{brandName}</span>.
-                </h2>
-
-                <p className="text-xs sm:text-[13px] text-taupe font-light leading-relaxed">
-                  Select your preferred party size, evening seating, and zone. Our
-                  concierge desk confirms personally via WhatsApp or telephone — zero
-                  advance deposit required.
-                </p>
+      <div className="max-w-[1240px] mx-auto">
+        {/* Apple-Style Rounded Split Host Desk Card */}
+        <div className="bg-cream rounded-3xl overflow-hidden shadow-[0_8px_32px_rgba(0,0,0,0.05)] border border-black/[0.06] grid grid-cols-1 lg:grid-cols-12">
+          {/* LEFT LEDGER (4 Cols): Concierge Desk */}
+          <div className="lg:col-span-4 p-8 sm:p-10 border-b lg:border-b-0 lg:border-r border-black/[0.06] flex flex-col justify-between bg-[#FAFAFC] space-y-8">
+            <div className="space-y-4">
+              <div className="flex items-center justify-between text-xs font-medium text-terracotta">
+                <span>Host Desk</span>
+                <span className="text-taupe">No Prepayment</span>
               </div>
+
+              <h2 className="font-display text-3xl sm:text-4xl font-semibold text-espresso leading-tight">
+                Hold a table at {brandName}.
+              </h2>
+
+              <p className="text-sm text-taupe font-normal leading-relaxed">
+                Select your party size, seating time, and zone. Our host desk confirms
+                personally via WhatsApp or telephone — zero advance deposit required.
+              </p>
+            </div>
 
               <div className="space-y-6">
                 <div className="border-y border-espresso/12 py-5 space-y-3 text-xs">
@@ -202,7 +199,7 @@ export function ReservationSection({
               </div>
             </div>
 
-            {/* RIGHT LEDGER (8 Cols): Tactile Chip & Pill Reservation Form */}
+            {/* RIGHT LEDGER (8 Cols): Tactile Apple-Style Pill Reservation Form */}
             <div className="lg:col-span-8 p-8 sm:p-12">
               {confirmed ? (
                 <div className="h-full flex flex-col justify-center space-y-7 py-8 text-center max-w-lg mx-auto">
@@ -439,7 +436,7 @@ export function ReservationSection({
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="bg-burgundy hover:bg-terracotta disabled:opacity-50 text-cream px-10 py-4 text-[10px] uppercase tracking-[0.28em] font-medium transition shrink-0"
+                      className="bg-espresso hover:bg-terracotta disabled:opacity-50 text-cream px-8 py-4 rounded-full text-xs font-medium transition shrink-0"
                     >
                       {submitting ? "Logging Request..." : "Request Table Hold"}
                     </button>
@@ -447,7 +444,6 @@ export function ReservationSection({
                 </form>
               )}
             </div>
-          </div>
         </div>
       </div>
     </section>

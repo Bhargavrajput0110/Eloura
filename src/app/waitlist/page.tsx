@@ -18,22 +18,22 @@ export default async function WaitlistPage() {
         theme="light"
       />
 
-      <section className="pt-32 pb-10 sm:pt-36 sm:pb-12 px-6 sm:px-8 max-w-[1180px] mx-auto">
-        <div className="border-b border-espresso/15 pb-7 flex flex-col md:flex-row md:items-end justify-between gap-4">
-          <div className="space-y-2.5">
-            <p className="text-[10px] uppercase tracking-[0.34em] text-terracotta">
-              {content.brandName} · Door Self-Service Check-In
+      <section className="pt-28 pb-10 sm:pt-32 sm:pb-12 px-6 sm:px-8 max-w-[1120px] mx-auto">
+        <div className="pb-6 flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div className="space-y-2">
+            <p className="text-xs font-medium text-terracotta">
+              {content.brandName} · Door Self-Service
             </p>
-            <h1 className="font-display text-5xl sm:text-6xl font-light text-espresso leading-[0.96]">
-              Live Door <span className="italic text-terracotta">Waiting List</span>.
+            <h1 className="font-display text-4xl sm:text-6xl font-semibold text-espresso leading-tight">
+              Live Door Waiting List.
             </h1>
           </div>
-          <p className="text-xs sm:text-sm text-taupe max-w-md font-light leading-relaxed">
-            Receive an instant queue number and we&apos;ll call your mobile as soon as
-            your table is ready. Planning for a future date?{" "}
+          <p className="text-sm text-taupe max-w-md font-normal leading-relaxed">
+            Get an instant queue number and we&apos;ll call your mobile as soon as
+            your table is ready.{" "}
             <Link
               href="/#reserve"
-              className="text-espresso underline underline-offset-4 hover:text-terracotta"
+              className="text-espresso font-medium underline underline-offset-4 hover:text-terracotta"
             >
               Book a future table →
             </Link>

@@ -97,12 +97,12 @@ export function HeroUpcomingEventCard({
                   )}
                 </div>
 
-                <h3 className="font-display text-[21px] font-light text-cream leading-tight truncate mt-1">
+                <h3 className="font-display text-lg font-semibold text-cream leading-snug truncate mt-0.5">
                   <Link href={`/events/${current.slug}`} className="hover:opacity-80 transition">
                     {current.title}
                   </Link>
                 </h3>
-                <p className="text-[11px] text-cream/60 font-light mt-0.5 truncate">
+                <p className="text-xs text-cream/70 font-normal mt-0.5 truncate">
                   {current.startTime} · From {formatInr(minPrice)}
                 </p>
               </div>
@@ -112,16 +112,16 @@ export function HeroUpcomingEventCard({
                   type="button"
                   disabled={remaining === 0}
                   onClick={() => setBookingEvent(current)}
-                  className="bg-cream hover:bg-white disabled:opacity-45 text-espresso text-[9px] uppercase tracking-[0.22em] font-medium px-3.5 py-1.5 rounded-full transition"
+                  className="bg-cream hover:bg-white disabled:opacity-45 text-espresso text-[11px] font-medium px-4 py-1.5 rounded-full transition"
                 >
                   {remaining === 0 ? "Sold Out" : "Book a Ticket"}
                 </button>
 
                 <Link
                   href={`/events/${current.slug}`}
-                  className="inline-flex items-center gap-1 text-[9px] uppercase tracking-[0.22em] text-cream/80 hover:text-cream transition"
+                  className="inline-flex items-center gap-1 text-[11px] font-medium text-cream/85 hover:text-white transition"
                 >
-                  View Event <ArrowUpRight className="w-3 h-3" />
+                  View Event <ArrowUpRight className="w-3.5 h-3.5" />
                 </Link>
               </div>
             </div>

@@ -127,14 +127,14 @@ export function Navbar({
                   key={item.href}
                   href={item.href}
                   onMouseEnter={() => setHoveredIdx(idx)}
-                  className={`relative z-10 px-4 py-2 rounded-full text-[10px] uppercase tracking-[0.26em] transition-colors flex items-center gap-1.5 group ${
+                  className={`relative z-10 px-4 py-1.5 rounded-full text-[13px] font-medium tracking-normal transition-colors flex items-center gap-1.5 group ${
                     isLightStatic
                       ? isHovered || isActive
                         ? "text-espresso"
-                        : "text-espresso/70"
+                        : "text-espresso/75"
                       : isHovered || isActive
                         ? "text-white"
-                        : "text-cream/78"
+                        : "text-cream/85"
                   }`}
                 >
                   {/* Spring-gliding Glass Hover Pill */}

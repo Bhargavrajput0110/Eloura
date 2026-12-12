@@ -104,16 +104,16 @@ export function MenuSection({ categories }: { categories: MenuCategoryDTO[] }) {
                 <span className="w-8 h-px bg-terracotta/50" />
                 <span>Culinary Tasting Index</span>
               </div>
-              <h2 className="font-display text-4xl sm:text-5xl font-light text-espresso leading-[1.02]">
+              <h2 className="font-display text-4xl sm:text-5xl font-semibold text-espresso leading-tight">
                 Three bound books,{" "}
-                <span className="italic text-terracotta">{totalDishes} pure-veg</span>{" "}
+                <span className="text-terracotta">{totalDishes} pure-veg</span>{" "}
                 creations.
               </h2>
             </div>
 
             {/* Dynamic Editorial Plate Frame */}
             <div className="relative">
-              <div className="overflow-hidden bg-sand aspect-[4/5] border border-espresso/12">
+              <div className="overflow-hidden rounded-3xl bg-sand aspect-[4/5] shadow-[0_8px_30px_rgba(0,0,0,0.06)]">
                 <AnimatePresence mode="wait">
                   <motion.img
                     key={activeMeta.primaryPhoto}

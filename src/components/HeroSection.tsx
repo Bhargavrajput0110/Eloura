@@ -50,18 +50,15 @@ export function HeroSection({ content, events }: HeroSectionProps) {
         className="relative z-20 w-full max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-12 pb-9 sm:pb-12 flex flex-col lg:flex-row lg:items-end justify-between gap-8"
       >
         <div className="max-w-xl space-y-5">
-          <div className="flex items-center gap-3">
-            <span className="w-6 h-px bg-champagne/75" />
-            <p className="text-[10px] uppercase tracking-[0.34em] text-champagne/95">
-              {content.heroEyebrow}
-            </p>
-          </div>
+          <p className="text-xs font-medium tracking-wide text-champagne/95">
+            {content.heroEyebrow}
+          </p>
 
           <BlurText
             as="h1"
             text={content.heroHeadline}
             delay={0.07}
-            className="font-display text-4xl sm:text-6xl xl:text-[4.4rem] font-light text-cream leading-[0.95] tracking-tight"
+            className="font-display text-4xl sm:text-6xl xl:text-[4.25rem] font-semibold text-cream leading-[1.04] tracking-[-0.03em]"
           />
 
           <motion.div
@@ -73,7 +70,7 @@ export function HeroSection({ content, events }: HeroSectionProps) {
             <Magnet strength={0.2}>
               <Link
                 href="/#reserve"
-                className="inline-block bg-cream hover:bg-champagne text-burgundy-deep text-[10px] uppercase tracking-[0.26em] font-medium px-6 py-3.5 rounded-full transition"
+                className="inline-block bg-cream hover:bg-white text-espresso text-xs font-medium px-6 py-3.5 rounded-full transition shadow-sm"
               >
                 {content.heroPrimaryCta}
               </Link>
@@ -81,16 +78,16 @@ export function HeroSection({ content, events }: HeroSectionProps) {
             <Magnet strength={0.2}>
               <Link
                 href="/order"
-                className="inline-block border border-cream/40 hover:bg-cream/15 bg-black/24 backdrop-blur-xs text-cream text-[10px] uppercase tracking-[0.26em] px-6 py-3.5 rounded-full transition"
+                className="inline-block border border-white/35 hover:bg-white/15 bg-black/25 backdrop-blur-md text-cream text-xs font-medium px-6 py-3.5 rounded-full transition"
               >
                 {content.heroSecondaryCta}
               </Link>
             </Magnet>
             <Link
               href="/menu"
-              className="inline-flex items-center gap-1 text-[10px] uppercase tracking-[0.26em] text-cream/85 hover:text-champagne pl-2 py-2 transition"
+              className="inline-flex items-center gap-1 text-xs font-medium text-cream/90 hover:text-white pl-2 py-2 transition"
             >
-              The Menu <ArrowUpRight className="w-3.5 h-3.5" />
+              The Menu <ArrowUpRight className="w-4 h-4" />
             </Link>
           </motion.div>
         </div>

@@ -57,15 +57,15 @@ export function EditorialManifesto({ content }: { content: SiteContent }) {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-14 lg:gap-16 items-start">
           {/* LEFT (5 Cols): Sculpted Plaster Monolith Photograph (Unique — Appears Nowhere Else) */}
           <div className="lg:col-span-5 relative">
-            <div className="relative overflow-hidden bg-sand aspect-[3/4] border border-espresso/12">
+            <div className="relative overflow-hidden rounded-3xl bg-sand aspect-[3/4] shadow-[0_8px_30px_rgba(0,0,0,0.06)]">
               <img
                 src="/images/eloura/eloura-wall-sign.jpg"
                 alt="ELÓURA × Vellorea Sculpted Plaster Wall"
                 className="w-full h-full object-cover object-center"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
-              <div className="absolute bottom-5 left-5 right-5 flex items-center justify-between text-[9px] uppercase tracking-[0.28em] text-cream/85">
-                <span>Fig. 01 — Sculpted Arrival</span>
+              <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
+              <div className="absolute bottom-5 left-6 right-6 flex items-center justify-between text-xs font-medium text-cream/90">
+                <span>Sculpted Arrival</span>
                 <span>Chiseled Plaster &amp; Brass</span>
               </div>
             </div>
@@ -90,14 +90,14 @@ export function EditorialManifesto({ content }: { content: SiteContent }) {
                 <span>{content.storyEyebrow}</span>
               </div>
 
-              <h2 className="font-display text-4xl sm:text-6xl xl:text-[4.1rem] font-light text-espresso leading-[1.02] tracking-tight">
+              <h2 className="font-display text-4xl sm:text-5xl xl:text-[3.5rem] font-semibold text-espresso leading-[1.08]">
                 Afternoon sun on{" "}
-                <span className="italic text-terracotta">raw plaster</span>; candlelit
+                <span className="text-terracotta">raw plaster</span>; candlelit
                 tables beneath{" "}
-                <span className="italic text-walnut">crimson thread</span>.
+                <span className="text-walnut">crimson thread</span>.
               </h2>
 
-              <p className="text-sm sm:text-[15px] text-taupe font-light leading-[1.8] max-w-2xl">
+              <p className="text-[15px] sm:text-base text-taupe font-normal leading-relaxed max-w-2xl">
                 {content.storyBody}
               </p>
             </div>
