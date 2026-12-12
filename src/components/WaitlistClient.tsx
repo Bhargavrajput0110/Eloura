@@ -500,9 +500,14 @@ export function WaitlistClient({
                   <input
                     required
                     type="tel"
+                    inputMode="numeric"
+                    maxLength={10}
+                    pattern="[0-9]{10}"
                     value={guestPhone}
-                    onChange={(e) => setGuestPhone(e.target.value)}
-                    placeholder="+91 98200 12345"
+                    onChange={(e) =>
+                      setGuestPhone(e.target.value.replace(/\D/g, "").slice(0, 10))
+                    }
+                    placeholder="10-digit mobile number"
                     className="w-full bg-limestone rounded-xl border border-transparent px-4 py-3 text-[15px] focus:outline-none focus:border-espresso/30 focus:bg-white transition"
                   />
                 </div>

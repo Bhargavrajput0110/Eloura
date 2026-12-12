@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { Phone, MessageCircle, Check, Clock } from "lucide-react";
-import { buildWhatsAppUrl, formatEventDate } from "@/lib/format";
+import { buildWhatsAppUrl, formatEventDate, getTodayIstDate } from "@/lib/format";
 
 interface ReservationSectionProps {
   brandName: string;
@@ -305,6 +305,7 @@ export function ReservationSection({
                       <input
                         required
                         type="date"
+                        min={getTodayIstDate()}
                         value={date}
                         onChange={(e) => setDate(e.target.value)}
                         className="w-full bg-limestone/70 rounded-2xl border border-transparent px-4 py-2.5 text-xs text-espresso focus:outline-none focus:border-espresso/30 transition"
@@ -399,9 +400,14 @@ export function ReservationSection({
                       <input
                         required
                         type="tel"
+                        inputMode="numeric"
+                        maxLength={10}
+                        pattern="[0-9]{10}"
                         value={guestPhone}
-                        onChange={(e) => setGuestPhone(e.target.value)}
-                        placeholder="+91 98200 12345"
+                        onChange={(e) =>
+                          setGuestPhone(e.target.value.replace(/\D/g, "").slice(0, 10))
+                        }
+                        placeholder="10-digit mobile number"
                         className="w-full bg-limestone/70 rounded-2xl border border-transparent px-4 py-2.5 text-sm focus:outline-none focus:border-espresso/30 transition"
                       />
                     </div>

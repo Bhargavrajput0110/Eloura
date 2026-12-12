@@ -1,10 +1,13 @@
 import { z } from "zod";
+import { getTodayIstDate } from "./format";
 
 const phoneSchema = z
   .string()
   .trim()
-  .min(7, "Please enter a valid phone number.")
-  .max(24, "Phone number is too long.");
+  .transform((val) => val.replace(/\D/g, "").slice(-10))
+  .refine((val) => /^\d{10}$/.test(val), {
+    message: "Please enter a valid 10-digit mobile number.",
+  });
 
 export const waitlistCreateSchema = z.object({
   guestName: z.string().trim().min(1, "Name is required.").max(80),
@@ -14,18 +17,23 @@ export const waitlistCreateSchema = z.object({
   notes: z.string().trim().max(300).optional().nullable(),
 });
 
-export const reservationCreateSchema = z.object({
-  guestName: z.string().trim().min(1, "Name is required.").max(80),
-  guestPhone: phoneSchema,
-  guestEmail: z.string().trim().email("Invalid email.").max(120).optional().nullable().or(z.literal("")),
-  date: z.string().trim().min(8, "Date is required.").max(20),
-  timeSlot: z.string().trim().min(1, "Time slot is required.").max(30),
-  guests: z.coerce.number().int().min(1).max(30).default(2),
-  seatingPreference: z.string().trim().max(80).default("Main Dining Room"),
-  occasion: z.string().trim().max(120).optional().nullable(),
-  message: z.string().trim().max(400).optional().nullable(),
-  status: z.string().trim().max(30).optional(),
-});
+export const reservationCreateSchema = z
+  .object({
+    guestName: z.string().trim().min(1, "Name is required.").max(80),
+    guestPhone: phoneSchema,
+    guestEmail: z.string().trim().email("Invalid email.").max(120).optional().nullable().or(z.literal("")),
+    date: z.string().trim().min(8, "Date is required.").max(20),
+    timeSlot: z.string().trim().min(1, "Time slot is required.").max(30),
+    guests: z.coerce.number().int().min(1).max(30).default(2),
+    seatingPreference: z.string().trim().max(80).default("Main Dining Room"),
+    occasion: z.string().trim().max(120).optional().nullable(),
+    message: z.string().trim().max(400).optional().nullable(),
+    status: z.string().trim().max(30).optional(),
+  })
+  .refine((data) => data.date >= getTodayIstDate(), {
+    message: "Please select today or a future date.",
+    path: ["date"],
+  });
 
 export const foodOrderCreateSchema = z.object({
   customerName: z.string().trim().min(1, "Name is required.").max(80),

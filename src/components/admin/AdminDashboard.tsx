@@ -942,9 +942,14 @@ export function AdminDashboard({
                 <input
                   required
                   type="tel"
+                  inputMode="numeric"
+                  maxLength={10}
+                  pattern="[0-9]{10}"
                   value={walkInPhone}
-                  onChange={(e) => setWalkInPhone(e.target.value)}
-                  placeholder="+91 98200 12345"
+                  onChange={(e) =>
+                    setWalkInPhone(e.target.value.replace(/\D/g, "").slice(0, 10))
+                  }
+                  placeholder="10-digit mobile"
                   className="w-full bg-limestone border border-espresso/18 px-3 py-2.5"
                 />
               </div>
@@ -1485,9 +1490,14 @@ export function AdminDashboard({
                   <input
                     required
                     type="tel"
+                    inputMode="numeric"
+                    maxLength={10}
+                    pattern="[0-9]{10}"
                     value={newResPhone}
-                    onChange={(e) => setNewResPhone(e.target.value)}
-                    placeholder="+91 98200 12345"
+                    onChange={(e) =>
+                      setNewResPhone(e.target.value.replace(/\D/g, "").slice(0, 10))
+                    }
+                    placeholder="10-digit mobile"
                     className="w-full bg-limestone border border-espresso/18 px-3 py-2"
                   />
                 </div>
@@ -1497,6 +1507,7 @@ export function AdminDashboard({
                   </label>
                   <input
                     type="date"
+                    min={todayDate}
                     value={newResDate}
                     onChange={(e) => setNewResDate(e.target.value)}
                     className="w-full bg-limestone border border-espresso/18 px-3 py-2"
