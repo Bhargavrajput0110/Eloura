@@ -306,17 +306,24 @@ export function AdminDashboard({
 
   // Reservations Handlers
   async function updateReservationStatus(id: string, status: string) {
-    const res = await fetch(`/api/reservations/${id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ status }),
-    });
-    if (res.ok) {
-      const data = await res.json();
-      setReservations((prev) =>
-        prev.map((r) => (r.id === id ? { ...r, status: data.reservation.status } : r))
-      );
-      notify(`Reservation marked ${status}`);
+    try {
+      const res = await fetch(`/api/reservations/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setReservations((prev) =>
+          prev.map((r) => (r.id === id ? { ...r, status: data.reservation.status } : r))
+        );
+        notify(`Reservation marked ${status}`);
+      } else {
+        const err = await res.json().catch(() => ({}));
+        notify(err.error || `Failed (${res.status}) — please refresh`);
+      }
+    } catch {
+      notify("Network error — please try again");
     }
   }
 
@@ -403,15 +410,22 @@ export function AdminDashboard({
   }
 
   async function updateWaitlistStatus(id: string, status: string) {
-    const res = await fetch(`/api/waitlist/${id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ status }),
-    });
-    if (res.ok) {
-      const data = await res.json();
-      setWaitlist((prev) => prev.map((w) => (w.id === id ? data.entry : w)));
-      notify(`Queue #${String(data.entry.queueNumber).padStart(2, "0")} marked ${status}`);
+    try {
+      const res = await fetch(`/api/waitlist/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setWaitlist((prev) => prev.map((w) => (w.id === id ? data.entry : w)));
+        notify(`Queue #${String(data.entry.queueNumber).padStart(2, "0")} marked ${status}`);
+      } else {
+        const err = await res.json().catch(() => ({}));
+        notify(err.error || `Failed (${res.status}) — please refresh`);
+      }
+    } catch {
+      notify("Network error — please try again");
     }
   }
 
