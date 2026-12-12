@@ -87,7 +87,7 @@ export function EventsSection({ events, whatsappNumber }: EventsSectionProps) {
               return (
                 <article
                   key={ev.id}
-                  className="relative rounded-3xl overflow-hidden bg-[#1E060A] border border-champagne/22 hover:border-champagne/55 transition-colors group"
+                  className="relative rounded-3xl overflow-hidden liquid-glass-dark hover:border-champagne/55 transition-colors group"
                 >
                   <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
                     {/* LEFT STUB (2 Cols): Monumental Date Numeral */}

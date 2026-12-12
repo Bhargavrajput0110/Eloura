@@ -90,8 +90,8 @@ export function PrintedMenu({
 
   return (
     <div className="max-w-[1260px] mx-auto px-4 sm:px-8 pb-28">
-      {/* 1. Roman-Numeral Bound Book Tabs */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 border border-espresso/18 bg-cream mb-8">
+      {/* 1. Liquid Glass Bound Book Tabs */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-8">
         {BOOKS.map((book) => {
           const active = activeBook === book.key && !normalizedQuery;
           return (
@@ -103,10 +103,10 @@ export function PrintedMenu({
                 setSelectedSlug("all");
                 setQuery("");
               }}
-              className={`p-5 sm:p-6 text-left border-b sm:border-b-0 sm:border-r last:border-0 border-espresso/15 transition ${
+              className={`p-5 sm:p-6 rounded-2xl text-left transition ${
                 active
-                  ? "bg-burgundy text-cream"
-                  : "bg-cream hover:bg-limestone text-espresso"
+                  ? "bg-burgundy text-cream shadow-lg"
+                  : "liquid-glass hover:bg-white/90 text-espresso"
               }`}
             >
               <span
@@ -212,9 +212,8 @@ export function PrintedMenu({
         )}
       </div>
 
-      {/* 3. Open Double-Border Bound Folio Spread (2-Column Desktop Fine-Dining Layout) */}
-      <div className="border border-espresso/20 p-2 bg-cream/60">
-        <div className="bg-cream border border-espresso/12 px-6 py-10 sm:p-14 lg:p-16">
+      {/* 3. Liquid Glass Bound Folio Spread */}
+      <div className="liquid-glass rounded-3xl px-6 py-10 sm:p-14 lg:p-16">
           {/* Book Title Page Header */}
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-8 mb-12 border-b border-espresso/15">
             <div>
@@ -385,9 +384,8 @@ export function PrintedMenu({
                 Switch to Order Counter ({totalCount})
               </Link>
             </div>
-          </div>
         </div>
-      </div>
+    </div>
 
       {totalCount > 0 && (
         <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-30 w-[calc(100%-2.5rem)] max-w-md">

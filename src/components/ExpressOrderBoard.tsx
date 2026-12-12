@@ -276,7 +276,7 @@ export function ExpressOrderBoard({
 
         {/* RIGHT DOCK (4 Cols): Live Perforated Kitchen Receipt Ticket */}
         <aside className="lg:col-span-4 lg:sticky lg:top-24">
-          <div className="bg-cream border border-espresso/22 shadow-[0_24px_50px_-32px_rgba(36,22,18,0.35)]">
+          <div className="liquid-glass rounded-3xl overflow-hidden">
             <div className="bg-espresso text-cream px-6 py-4 flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 <ShoppingBag className="w-4 h-4 text-champagne" />

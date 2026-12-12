@@ -43,7 +43,7 @@ export function HeroUpcomingEventCard({
         initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.8, delay: 0.38, ease: [0.22, 1, 0.36, 1] }}
-        className="w-full sm:w-[392px] bg-black/42 backdrop-blur-xl border border-white/15 rounded-2xl p-3.5 text-cream"
+        className="w-full sm:w-[392px] liquid-glass-dark rounded-3xl p-3.5 text-cream"
       >
         <AnimatePresence mode="wait">
           <motion.div

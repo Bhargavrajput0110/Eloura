@@ -185,7 +185,7 @@ export function SpacesGallery({ spaces: _spaces }: { spaces?: SpaceCard[] }) {
                 {MATERIAL_PALETTE.map((m) => (
                   <div
                     key={m.label}
-                    className="border border-cream/10 bg-white/[0.02] p-4 space-y-3"
+                    className="liquid-glass-dark rounded-2xl p-4 space-y-3"
                   >
                     <div className="flex items-center gap-3">
                       <span

@@ -222,9 +222,9 @@ export function WaitlistClient({
 
   return (
     <div className="max-w-[1120px] mx-auto px-4 sm:px-8 pb-24">
-      {/* Apple Store Style Live Door Queue Metrics Cards */}
+      {/* Apple Liquid Glass Live Door Queue Metrics Cards */}
       <div className="grid grid-cols-3 gap-3 sm:gap-5 mb-10">
-        <div className="bg-cream rounded-2xl sm:rounded-3xl p-5 sm:p-7 text-center shadow-[0_4px_24px_rgba(0,0,0,0.04)] border border-black/[0.06]">
+        <div className="liquid-glass rounded-2xl sm:rounded-3xl p-5 sm:p-7 text-center">
           <p className="text-[11px] sm:text-xs font-medium text-taupe">
             Parties Waiting
           </p>
@@ -232,7 +232,7 @@ export function WaitlistClient({
             {summary.waitingCount}
           </p>
         </div>
-        <div className="bg-cream rounded-2xl sm:rounded-3xl p-5 sm:p-7 text-center shadow-[0_4px_24px_rgba(0,0,0,0.04)] border border-black/[0.06]">
+        <div className="liquid-glass rounded-2xl sm:rounded-3xl p-5 sm:p-7 text-center">
           <p className="text-[11px] sm:text-xs font-medium text-taupe">
             Last Called
           </p>
@@ -242,7 +242,7 @@ export function WaitlistClient({
               : "—"}
           </p>
         </div>
-        <div className="bg-cream rounded-2xl sm:rounded-3xl p-5 sm:p-7 text-center shadow-[0_4px_24px_rgba(0,0,0,0.04)] border border-black/[0.06]">
+        <div className="liquid-glass rounded-2xl sm:rounded-3xl p-5 sm:p-7 text-center">
           <p className="text-[11px] sm:text-xs font-medium text-taupe">
             Est. Door Wait
           </p>
@@ -444,8 +444,8 @@ export function WaitlistClient({
             </div>
           </div>
 
-          {/* RIGHT (7 Cols): Apple-Style Rounded Check-In Card */}
-          <div className="lg:col-span-7 bg-cream rounded-3xl border border-black/[0.06] p-7 sm:p-11 space-y-7 shadow-[0_4px_24px_rgba(0,0,0,0.04)]">
+          {/* RIGHT (7 Cols): Apple Liquid Glass Check-In Card */}
+          <div className="lg:col-span-7 liquid-glass rounded-3xl p-7 sm:p-11 space-y-7">
             <div>
               <p className="text-xs font-medium text-terracotta mb-1">
                 Instant Door Check-In · Next Token #{String(summary.nextQueueNumber).padStart(2, "0")}

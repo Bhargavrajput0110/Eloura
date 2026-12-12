@@ -124,8 +124,8 @@ export function ReservationSection({
       className="py-24 sm:py-32 px-5 sm:px-10 bg-limestone text-espresso border-t border-black/[0.06]"
     >
       <div className="max-w-[1240px] mx-auto">
-        {/* Apple-Style Rounded Split Host Desk Card */}
-        <div className="bg-cream rounded-3xl overflow-hidden shadow-[0_8px_32px_rgba(0,0,0,0.05)] border border-black/[0.06] grid grid-cols-1 lg:grid-cols-12">
+        {/* Apple Liquid Glass Split Host Desk Card */}
+        <div className="liquid-glass rounded-3xl overflow-hidden grid grid-cols-1 lg:grid-cols-12">
           {/* LEFT LEDGER (4 Cols): Concierge Desk */}
           <div className="lg:col-span-4 p-8 sm:p-10 border-b lg:border-b-0 lg:border-r border-black/[0.06] flex flex-col justify-between bg-[#FAFAFC] space-y-8">
             <div className="space-y-4">

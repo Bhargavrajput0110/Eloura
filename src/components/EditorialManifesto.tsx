@@ -102,8 +102,8 @@ export function EditorialManifesto({ content }: { content: SiteContent }) {
               </p>
             </div>
 
-            {/* Interactive Three-Kitchen Architectural Ledger (Zero Photo Repetition) */}
-            <div className="border-t border-espresso/15">
+            {/* Interactive Three-Kitchen Architectural Ledger (Liquid Glass Panel) */}
+            <div className="liquid-glass rounded-3xl p-6 sm:p-8">
               <div className="py-3 flex items-center justify-between text-[9px] uppercase tracking-[0.3em] text-taupe/80 border-b border-espresso/10">
                 <span>Three Kitchens Under One Roof</span>
                 <span>Select to Inspect</span>
